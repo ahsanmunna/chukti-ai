@@ -74,12 +74,14 @@ PDF text
 
 **Total: 25 of 26 expected risks found, 0 false alarms.** The five contracts not used during development scored 12 of 12. This is a small test, results can vary between runs, and it is not a claim of general accuracy.
 
+**Measured speed:** about 2 minutes for a 6-page contract (131 s on one local run, Gemini 3.6 Flash, free tier). Time varies with Google's load. Every analysis now records its own time and token count in the database.
+
 ## Run it locally
 
-Requirements: Node.js 20+, Docker, [Supabase CLI](https://supabase.com/docs/guides/cli), and a free [Gemini API key](https://aistudio.google.com/).
+Requirements: Node.js 20.9+, Docker, [Supabase CLI](https://supabase.com/docs/guides/cli), and a free [Gemini API key](https://aistudio.google.com/).
 
 ```bash
-git clone <this repo>
+git clone https://github.com/ahsanmunna/chukti-ai.git
 cd chukti-ai
 npm install
 
@@ -95,7 +97,7 @@ npm run dev               # http://localhost:3000  (documentation page: http://l
 
 Then upload one of the PDFs in `tests/contracts/`.
 
-Useful commands: `npm test` (unit tests), `npm run typecheck`, `npm run build`.
+Useful commands: `npm test` (unit tests; the integration tests need local Supabase running), `npm run typecheck`, `npm run build`.
 
 ### Configuration
 
