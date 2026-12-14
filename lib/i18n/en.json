@@ -18,6 +18,17 @@
     "step2": "Set your 5 preferences.",
     "step3": "Review risks with the contract's own words as proof"
   },
+  "landing": {
+    "badge": "For Bangladeshi freelancers",
+    "headline": "Know what you're signing.",
+    "subtitle": "Review international MSA and SOW contracts against your terms, with every risk backed by the contract's exact words.",
+    "sampleCta": "Try a sample result (no AI, instant)",
+    "trustItems": {
+      "quotes": "Every finding quotes the contract",
+      "lawyerFlags": "Needs-lawyer-review flags",
+      "bilingual": "Bangla + English"
+    }
+  },
   "tabs": {
     "groupLabel": "Workspace sections",
     "rightPaneLabel": "Contract analysis sections",

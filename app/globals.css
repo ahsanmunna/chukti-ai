@@ -69,6 +69,12 @@
 
   /* Elevation */
   --shadow-paper: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow-landing-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 16px 38px -14px rgba(15, 76, 92, 0.14);
+  --shadow-landing-step: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 8px 20px -10px rgba(15, 76, 92, 0.10);
+
+  /* Ambient landing hero glow */
+  --color-hero-glow-a: rgba(15, 76, 92, 0.10);
+  --color-hero-glow-b: rgba(20, 184, 166, 0.09);
 }
 
 .dark {
@@ -138,6 +144,12 @@
 
   /* Elevation */
   --shadow-paper: 0 2px 8px 0 rgba(0, 0, 0, 0.35);
+  --shadow-landing-card: 0 1px 2px 0 rgba(0, 0, 0, 0.35), 0 20px 44px -14px rgba(0, 0, 0, 0.65);
+  --shadow-landing-step: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+
+  /* Ambient landing hero glow */
+  --color-hero-glow-a: rgba(45, 212, 191, 0.13);
+  --color-hero-glow-b: rgba(14, 116, 144, 0.14);
 }
 
 @theme inline {
@@ -352,6 +364,49 @@ body {
   border: 1px solid var(--color-border-subtle);
 }
 
+/* Landing legal-paper cards & subtle ambient hero glow */
+.landing-card {
+  background-color: var(--color-surface-panel);
+  box-shadow: var(--shadow-landing-card);
+}
+
+.landing-step-card {
+  background-color: var(--color-surface-panel);
+  box-shadow: var(--shadow-landing-step);
+  transition:
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out,
+    border-color 200ms ease-out;
+}
+
+@media (hover: hover) {
+  .landing-step-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-landing-card);
+  }
+}
+
+@keyframes ambientGlowDrift {
+  0% {
+    transform: translate3d(-14px, -6px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, 6px, 0) scale(1.03);
+  }
+  100% {
+    transform: translate3d(-6px, 4px, 0) scale(0.99);
+  }
+}
+
+.hero-ambient-glow {
+  background:
+    radial-gradient(ellipse 60% 55% at 32% 45%, var(--color-hero-glow-a), transparent 72%),
+    radial-gradient(ellipse 55% 50% at 68% 40%, var(--color-hero-glow-b), transparent 74%);
+  animation: ambientGlowDrift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
 /* Prefers-reduced-motion compliance */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -371,6 +426,15 @@ body {
     animation: none !important;
     animation-delay: 0s !important;
     opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-ambient-glow {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .landing-step-card:hover {
     transform: none !important;
   }
 

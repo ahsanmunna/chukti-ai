@@ -24,6 +24,7 @@ import {
   type PlaybookSaveStatus,
 } from "./PlaybookPane";
 import { ClausesPane, type ExtractionStatus } from "./ClausesPane";
+import { EmptyLanding, SAMPLE_DOCUMENT_ID } from "./EmptyLanding";
 import { FindingsPane, type FactsSummary, type FindingsStatus } from "./FindingsPane";
 import { ThemeToggle } from "./ThemeToggle";
 import type { AnalysisMetricsDto } from "@/lib/measurements";
@@ -653,6 +654,17 @@ export function ContractWorkspace() {
     }
   };
 
+  const handleOpenSampleDocument = () => {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set("documentId", SAMPLE_DOCUMENT_ID);
+    window.history.pushState(null, "", nextUrl.toString());
+    if (initialDocId === SAMPLE_DOCUMENT_ID) {
+      void loadInitialDocument(SAMPLE_DOCUMENT_ID);
+    } else {
+      setInitialDocId(SAMPLE_DOCUMENT_ID);
+    }
+  };
+
   const isUploaded = Boolean(documentData);
 
   return (
@@ -754,102 +766,25 @@ export function ContractWorkspace() {
       <main className="flex-1 lg:min-h-0 flex flex-col mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
 
         {!isUploaded ? (
-          /* Empty state (no document): two columns.
-             Left: large upload dropzone.
-             Right: "How it works" with 3 steps plus the playbook. No large empty boxes. */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* Left: Large upload dropzone */}
-            <div className="animate-section-in lg:col-span-7 flex flex-col">
-              <DocumentPane
-                messages={messages.documentPane}
-                locale={locale}
-                status={docStatus}
-                uploadProgress={uploadProgress}
-                uploadStage={uploadStage}
-                uploadingFilename={uploadingFilename}
-                error={docError}
-                documentData={documentData}
-                selectedClause={selectedClause}
-                highlightRanges={highlightRanges}
-                onFileSelected={handleFileSelected}
-                onReset={handleResetDocument}
-                isLoadExistingError={isLoadExistingError}
-                onRetryLoadExisting={() => {
-                  if (initialDocId) void loadInitialDocument(initialDocId);
-                }}
-              />
-            </div>
-
-            {/* Right: "How it works" with 3 steps plus the playbook */}
-            <div
-              className="animate-section-in lg:col-span-5 flex flex-col space-y-5"
-              style={{ animationDelay: "60ms" }}
-            >
-              <div className="rounded-lg border border-border-default bg-surface-panel p-5 sm:p-6 space-y-3.5">
-                <h2 className="text-base font-semibold text-text-primary">
-                  {messages.howItWorks.title}
-                </h2>
-                <ol className="space-y-3">
-                  <li className="flex items-start gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-primary text-xs font-bold">
-                      1
-                    </span>
-                    <span className="text-sm text-text-secondary leading-snug pt-0.5">
-                      {messages.howItWorks.step1}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-primary text-xs font-bold">
-                      2
-                    </span>
-                    <span className="text-sm text-text-secondary leading-snug pt-0.5">
-                      {messages.howItWorks.step2}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-primary text-xs font-bold">
-                      3
-                    </span>
-                    <span className="text-sm text-text-secondary leading-snug pt-0.5">
-                      {messages.howItWorks.step3}
-                    </span>
-                  </li>
-                </ol>
-              </div>
-
-              {/* Playbook */}
-              <PlaybookPane
-                messages={messages.playbookPane}
-                locale={locale}
-                documentId={null}
-                playbook={playbook}
-                loading={playbookLoading}
-                loadError={playbookLoadError}
-                onRetryLoad={() => {
-                  if (documentData?.document.id) {
-                    void loadPlaybookForDocument(documentData.document.id);
-                  }
-                }}
-                saveStatus={playbookSaveStatus}
-                hasServerSaved={hasServerSaved}
-                isDirty={isPlaybookDirty}
-                fieldErrors={playbookFieldErrors}
-                playbookErrorKind={playbookErrorKind}
-                onChange={handlePlaybookChange}
-                onSave={() => void handleSavePlaybook()}
-                onExtractClauses={handleExtractClauses}
-                isExtracting={extractStatus === "running"}
-                hasClauses={clauses.length > 0}
-                onAnalyzeRisks={handleAnalyzeRisks}
-                isAnalyzingRisks={findingsStatus === "running"}
-                onAnalyzeContract={handleAnalyzeContract}
-                isAnalyzingContract={analysisStep !== null}
-                analysisStep={analysisStep}
-                analysisError={analysisError}
-                onRetryAnalysis={handleAnalyzeContract}
-              />
-            </div>
-          </div>
+          <EmptyLanding
+            messages={messages}
+            locale={locale}
+            docStatus={docStatus}
+            uploadProgress={uploadProgress}
+            uploadStage={uploadStage}
+            uploadingFilename={uploadingFilename}
+            docError={docError}
+            documentData={documentData}
+            selectedClause={selectedClause}
+            highlightRanges={highlightRanges}
+            onFileSelected={handleFileSelected}
+            onReset={handleResetDocument}
+            isLoadExistingError={isLoadExistingError}
+            onRetryLoadExisting={() => {
+              if (initialDocId) void loadInitialDocument(initialDocId);
+            }}
+            onOpenSample={handleOpenSampleDocument}
+          />
         ) : (
           /* After upload: a full-height workspace at lg and above, PDF pane and Findings pane side by side,
              each scrolling inside itself. On narrow screens (<lg), panes stack (PDF pane first, then the tabs panel)
