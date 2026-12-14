@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   color-scheme: light;
 
@@ -8,9 +10,14 @@
   --color-surface-panel: #ffffff;
   --color-surface-subtle: #f1f5f9;
   --color-surface-warning: #fef8e7;
+  --color-surface-warning-hover: #fef3c7;
   --color-surface-danger: #fef2f2;
   --color-surface-success: #eefaf1;
   --color-surface-info: #eef4f7;
+  --color-surface-banner: #fffdf5;
+  --color-surface-paper: #ffffff;
+  --color-surface-paper-well: #eef2f6;
+  --color-sev-track: #ffffff;
 
   /* Text tokens (all >= 4.5:1 contrast on paired surfaces) */
   --color-text-primary: #0f172a;
@@ -30,11 +37,13 @@
   --color-border-danger: #b91c1c;
   --color-border-success: #15803d;
   --color-border-info: #0f4c5c;
+  --color-border-banner: #fde68a;
 
   /* Brand & interactive accent tokens */
   --color-accent-primary: #0f4c5c;
   --color-accent-primary-hover: #0a3642;
   --color-accent-soft: #e6f0f2;
+  --color-highlight-bg: #dceef2;
   --color-focus-ring: #0f4c5c;
 
   /* Severity scale tokens (all text WCAG AA >= 4.5:1) */
@@ -57,6 +66,78 @@
   --sev-low-text: #1e3a5f;
   --sev-low-border: #cbd5e1;
   --sev-low-accent: #64748b;
+
+  /* Elevation */
+  --shadow-paper: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Surface tokens */
+  --color-surface-canvas: #0b1120;
+  --color-surface-panel: #111827;
+  --color-surface-subtle: #1e293b;
+  --color-surface-warning: #2d1f07;
+  --color-surface-warning-hover: #3d2b0b;
+  --color-surface-danger: #351013;
+  --color-surface-success: #0c291a;
+  --color-surface-info: #0f2736;
+  --color-surface-banner: #17140d;
+  --color-surface-paper: #131c2e;
+  --color-surface-paper-well: #080d18;
+  --color-sev-track: #0b1120;
+
+  /* Text tokens (all >= 4.5:1 contrast on paired surfaces) */
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-inverse: #042f2e;
+  --color-text-warning: #fde68a;
+  --color-text-danger: #fca5a5;
+  --color-text-success: #86efac;
+  --color-text-info: #7dd3fc;
+
+  /* Border tokens */
+  --color-border-subtle: #1e293b;
+  --color-border-default: #576780;
+  --color-border-strong: #7b8ca6;
+  --color-border-warning: #d97706;
+  --color-border-danger: #ef4444;
+  --color-border-success: #22c55e;
+  --color-border-info: #38bdf8;
+  --color-border-banner: #594214;
+
+  /* Brand & interactive accent tokens */
+  --color-accent-primary: #2dd4bf;
+  --color-accent-primary-hover: #5eead4;
+  --color-accent-soft: #123c42;
+  --color-highlight-bg: #164e63;
+  --color-focus-ring: #2dd4bf;
+
+  /* Severity scale tokens (hue preserved, shades tuned for dark surfaces; WCAG AA >= 4.5:1) */
+  --sev-critical-bg: #991b1b;
+  --sev-critical-text: #ffffff;
+  --sev-critical-border: #dc2626;
+  --sev-critical-accent: #dc2626;
+
+  --sev-high-bg: #431407;
+  --sev-high-text: #fed7aa;
+  --sev-high-border: #c2410c;
+  --sev-high-accent: #f97316;
+
+  --sev-medium-bg: #382605;
+  --sev-medium-text: #fef08a;
+  --sev-medium-border: #ca8a04;
+  --sev-medium-accent: #fde047;
+
+  --sev-low-bg: #1e293b;
+  --sev-low-text: #cbd5e1;
+  --sev-low-border: #475569;
+  --sev-low-accent: #94a3b8;
+
+  /* Elevation */
+  --shadow-paper: 0 2px 8px 0 rgba(0, 0, 0, 0.35);
 }
 
 @theme inline {
@@ -64,9 +145,14 @@
   --color-surface-panel: var(--color-surface-panel);
   --color-surface-subtle: var(--color-surface-subtle);
   --color-surface-warning: var(--color-surface-warning);
+  --color-surface-warning-hover: var(--color-surface-warning-hover);
   --color-surface-danger: var(--color-surface-danger);
   --color-surface-success: var(--color-surface-success);
   --color-surface-info: var(--color-surface-info);
+  --color-surface-banner: var(--color-surface-banner);
+  --color-surface-paper: var(--color-surface-paper);
+  --color-surface-paper-well: var(--color-surface-paper-well);
+  --color-sev-track: var(--color-sev-track);
 
   --color-text-primary: var(--color-text-primary);
   --color-text-secondary: var(--color-text-secondary);
@@ -84,11 +170,33 @@
   --color-border-danger: var(--color-border-danger);
   --color-border-success: var(--color-border-success);
   --color-border-info: var(--color-border-info);
+  --color-border-banner: var(--color-border-banner);
 
   --color-accent-primary: var(--color-accent-primary);
   --color-accent-primary-hover: var(--color-accent-primary-hover);
   --color-accent-soft: var(--color-accent-soft);
+  --color-highlight-bg: var(--color-highlight-bg);
   --color-focus-ring: var(--color-focus-ring);
+
+  --color-sev-critical-bg: var(--sev-critical-bg);
+  --color-sev-critical-text: var(--sev-critical-text);
+  --color-sev-critical-border: var(--sev-critical-border);
+  --color-sev-critical-accent: var(--sev-critical-accent);
+
+  --color-sev-high-bg: var(--sev-high-bg);
+  --color-sev-high-text: var(--sev-high-text);
+  --color-sev-high-border: var(--sev-high-border);
+  --color-sev-high-accent: var(--sev-high-accent);
+
+  --color-sev-medium-bg: var(--sev-medium-bg);
+  --color-sev-medium-text: var(--sev-medium-text);
+  --color-sev-medium-border: var(--sev-medium-border);
+  --color-sev-medium-accent: var(--sev-medium-accent);
+
+  --color-sev-low-bg: var(--sev-low-bg);
+  --color-sev-low-text: var(--sev-low-text);
+  --color-sev-low-border: var(--sev-low-border);
+  --color-sev-low-accent: var(--sev-low-accent);
 
   --font-sans: var(--font-ui-sans), var(--font-bn-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif-contract: var(--font-contract-serif), Georgia, "Times New Roman", serif;
@@ -124,7 +232,23 @@ body {
   outline-offset: 2px;
 }
 
-/* Card fade/slide in animation */
+/* Subtle section fade/slide-in (150-400ms, ease-out) */
+@keyframes sectionFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-section-in {
+  animation: sectionFadeSlideIn 260ms ease-out both;
+}
+
+/* Card fade/slide-in for staggered entrance (150-400ms, ease-out) */
 @keyframes cardFadeSlideIn {
   from {
     opacity: 0;
@@ -137,23 +261,95 @@ body {
 }
 
 .animate-card-in {
-  animation: cardFadeSlideIn 200ms ease-out both;
+  animation: cardFadeSlideIn 240ms ease-out both;
 }
 
-/* Transitions: 150-250ms ease-out for expand/collapse and tabs */
+/* Tab panel entrance (150-400ms, ease-out) */
+@keyframes tabPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tab-in {
+  animation: tabPanelIn 200ms ease-out both;
+}
+
+/* Transitions: 150-400ms ease-out for tabs and interactive controls */
 .tab-transition {
-  transition: background-color 180ms ease-out, color 180ms ease-out, border-color 180ms ease-out;
+  transition:
+    background-color 180ms ease-out,
+    color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out;
 }
 
-.collapse-transition {
-  transition: max-height 200ms ease-out, opacity 200ms ease-out;
+/* Smooth expand/collapse via CSS Grid row sizing (no clipped max-height) */
+.collapsible-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 220ms ease-out,
+    opacity 180ms ease-out,
+    visibility 0s linear 220ms;
+}
+
+.collapsible-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 240ms ease-out,
+    opacity 220ms ease-out,
+    visibility 0s linear 0s;
+}
+
+.collapsible-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Calm animated indeterminate progress bar while analyzing (no bouncing) */
+@keyframes calmProgressSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.progress-indeterminate-track {
+  position: relative;
+  height: 6px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--color-surface-panel);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.progress-indeterminate-bar {
+  height: 100%;
+  width: 38%;
+  border-radius: 9999px;
+  background-color: var(--color-accent-primary);
+  animation: calmProgressSweep 1600ms ease-out infinite;
+  will-change: transform;
 }
 
 /* Paper page styling */
 .paper-page {
-  background-color: #ffffff;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
-  border: 1px solid #e2e8f0;
+  background-color: var(--color-surface-paper);
+  box-shadow: var(--shadow-paper);
+  border: 1px solid var(--color-border-subtle);
 }
 
 /* Prefers-reduced-motion compliance */
@@ -162,8 +358,26 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+
+  .animate-section-in,
+  .animate-card-in,
+  .animate-tab-in {
+    animation: none !important;
+    animation-delay: 0s !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .progress-indeterminate-bar {
+    animation: none !important;
+    transform: none !important;
+    width: 100% !important;
+    opacity: 0.65;
   }
 }

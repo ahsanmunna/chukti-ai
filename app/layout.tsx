@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Sans_Bengali, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
+import { THEME_INIT_SCRIPT } from "@/lib/ui/theme";
 import "./globals.css";
 
 const uiSans = Plus_Jakarta_Sans({
@@ -36,8 +37,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${uiSans.variable} ${bnSans.variable} ${contractSerif.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen antialiased bg-surface-canvas text-text-primary">
         {children}
       </body>

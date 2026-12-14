@@ -245,7 +245,7 @@ export function DocumentPane({
         </div>
 
         {/* Paper pages scrollable container */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100/90 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-surface-paper-well space-y-6">
           {pages.map((page) => (
             <article
               key={page.page_number}
@@ -291,7 +291,7 @@ export function DocumentPane({
                         <mark
                           key={`mark-${page.page_number}-${start}-${idx}`}
                           id={isFirstOverall ? "highlighted-clause" : undefined}
-                          className="rounded-xs border-b-2 border-accent-primary bg-accent-soft text-text-primary underline decoration-accent-primary decoration-2 underline-offset-4"
+                          className="rounded-xs bg-highlight-bg px-0.5 text-text-primary underline decoration-accent-primary decoration-2 underline-offset-4"
                         >
                           {text.slice(start, end)}
                         </mark>,
@@ -327,12 +327,18 @@ export function DocumentPane({
         <div
           role="status"
           aria-live="polite"
-          className="rounded-md border border-border-default bg-surface-subtle p-8 text-center my-auto"
+          className="animate-section-in rounded-md border border-border-default bg-surface-subtle p-8 text-center my-auto space-y-3"
         >
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-accent-primary border-t-transparent mb-3" />
           <p className="text-sm font-medium text-text-primary">
             {messages.loadingExistingTitle}
           </p>
+          <div
+            role="progressbar"
+            aria-label={messages.loadingExistingTitle}
+            className="progress-indeterminate-track mx-auto max-w-xs"
+          >
+            <div className="progress-indeterminate-bar" />
+          </div>
         </div>
       ) : null}
 
@@ -340,7 +346,7 @@ export function DocumentPane({
         <div
           role="status"
           aria-live="polite"
-          className="rounded-md border border-border-info bg-surface-info p-6 my-auto"
+          className="animate-section-in rounded-md border border-border-info bg-surface-info p-6 my-auto"
         >
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-semibold text-text-info">{messages.uploadingTitle}</p>
@@ -360,7 +366,7 @@ export function DocumentPane({
             className="mt-3 h-2.5 w-full overflow-hidden rounded-full border border-border-default bg-surface-panel"
           >
             <div
-              className="h-full bg-accent-primary transition-[width] duration-150"
+              className="h-full bg-accent-primary transition-[width] duration-200 ease-out"
               style={{ width: `${uploadProgress}%` }}
             />
           </div>
@@ -374,9 +380,9 @@ export function DocumentPane({
       {status === "error" && isLoadExistingError ? (
         <div
           role="alert"
-          className="my-auto rounded-lg border border-border-danger bg-surface-danger p-6 sm:p-8 text-center"
+          className="animate-section-in my-auto rounded-lg border border-border-danger bg-surface-danger p-6 sm:p-8 text-center"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-text-danger mb-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border-danger/30 bg-surface-panel text-text-danger mb-3">
             <svg
               aria-hidden="true"
               viewBox="0 0 20 20"
@@ -458,7 +464,7 @@ export function DocumentPane({
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
-          className={`flex flex-1 flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 sm:p-12 text-center transition-colors ${
+          className={`flex flex-1 flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 sm:p-12 text-center transition-colors duration-200 ease-out ${
             isDragging
               ? "border-accent-primary bg-accent-soft"
               : "border-border-strong bg-surface-subtle/70 hover:bg-surface-subtle"

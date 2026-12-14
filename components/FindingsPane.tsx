@@ -193,26 +193,26 @@ function ChevronIcon({ isExpanded }: { isExpanded: boolean }) {
 function getSeverityChipStyles(severity: RiskSeverity): string {
   switch (severity) {
     case "critical":
-      return "bg-[#991b1b] text-white border border-[#7f1d1d] shadow-xs";
+      return "bg-sev-critical-bg text-sev-critical-text border border-sev-critical-border shadow-xs";
     case "high":
-      return "bg-[#fff7ed] text-[#9a3412] border border-[#fed7aa]";
+      return "bg-sev-high-bg text-sev-high-text border border-sev-high-border";
     case "medium":
-      return "bg-[#fefce8] text-[#854d0e] border border-[#fef08a]";
+      return "bg-sev-medium-bg text-sev-medium-text border border-sev-medium-border";
     case "low":
-      return "bg-[#f0f4f8] text-[#1e3a5f] border border-[#cbd5e1]";
+      return "bg-sev-low-bg text-sev-low-text border border-sev-low-border";
   }
 }
 
 function getFindingCardBorderAccent(severity: RiskSeverity): string {
   switch (severity) {
     case "critical":
-      return "border-l-4 border-l-[#991b1b]";
+      return "border-l-4 border-l-sev-critical-accent";
     case "high":
-      return "border-l-4 border-l-[#ea580c]";
+      return "border-l-4 border-l-sev-high-accent";
     case "medium":
-      return "border-l-4 border-l-[#eab308]";
+      return "border-l-4 border-l-sev-medium-accent";
     case "low":
-      return "border-l-4 border-l-[#64748b]";
+      return "border-l-4 border-l-sev-low-accent";
   }
 }
 
@@ -396,33 +396,17 @@ export function FindingsPane({
         <div
           role="status"
           aria-live="polite"
-          className="mt-4 rounded-md border border-border-info bg-surface-info p-6 text-center my-auto"
+          className="animate-section-in mt-4 space-y-3 rounded-md border border-border-info bg-surface-info p-6 text-center my-auto"
         >
-          <div className="flex items-center justify-center gap-3">
-            <svg
-              className="h-5 w-5 animate-spin text-text-info"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              />
-            </svg>
-            <p className="text-sm font-semibold text-text-info">{messages.runningTitle}</p>
+          <p className="text-sm font-semibold text-text-info">{messages.runningTitle}</p>
+          <div
+            role="progressbar"
+            aria-label={messages.runningTitle}
+            className="progress-indeterminate-track mx-auto max-w-xs"
+          >
+            <div className="progress-indeterminate-bar" />
           </div>
-          <p className="mt-2 text-[13px] text-text-secondary">{messages.runningDescription}</p>
+          <p className="text-[13px] text-text-secondary">{messages.runningDescription}</p>
         </div>
       ) : null}
 
@@ -535,7 +519,7 @@ export function FindingsPane({
             {/* Horizontal proportional bar */}
             {totalFindings > 0 ? (
               <div
-                className="h-2.5 w-full flex gap-[2px] overflow-hidden rounded-full bg-white"
+                className="h-2.5 w-full flex gap-[2px] overflow-hidden rounded-full bg-sev-track"
                 role="progressbar"
                 aria-label="Severity distribution"
                 aria-valuemin={0}
@@ -545,28 +529,28 @@ export function FindingsPane({
                 {countsBySeverity.critical > 0 && (
                   <div
                     style={{ width: `${(countsBySeverity.critical / totalFindings) * 100}%` }}
-                    className="bg-[#991b1b] transition-[width] duration-300"
+                    className="bg-sev-critical-accent transition-[width] duration-300 ease-out"
                     title={`${messages.severityLabels.critical}: ${countsBySeverity.critical}`}
                   />
                 )}
                 {countsBySeverity.high > 0 && (
                   <div
                     style={{ width: `${(countsBySeverity.high / totalFindings) * 100}%` }}
-                    className="bg-[#ea580c] transition-[width] duration-300"
+                    className="bg-sev-high-accent transition-[width] duration-300 ease-out"
                     title={`${messages.severityLabels.high}: ${countsBySeverity.high}`}
                   />
                 )}
                 {countsBySeverity.medium > 0 && (
                   <div
                     style={{ width: `${(countsBySeverity.medium / totalFindings) * 100}%` }}
-                    className="bg-[#eab308] transition-[width] duration-300"
+                    className="bg-sev-medium-accent transition-[width] duration-300 ease-out"
                     title={`${messages.severityLabels.medium}: ${countsBySeverity.medium}`}
                   />
                 )}
                 {countsBySeverity.low > 0 && (
                   <div
                     style={{ width: `${(countsBySeverity.low / totalFindings) * 100}%` }}
-                    className="bg-[#64748b] transition-[width] duration-300"
+                    className="bg-sev-low-accent transition-[width] duration-300 ease-out"
                     title={`${messages.severityLabels.low}: ${countsBySeverity.low}`}
                   />
                 )}
@@ -735,14 +719,14 @@ export function FindingsPane({
                 }
               }
 
-              // 30ms stagger for cards (max 8)
-              const staggerDelay = Math.min(idx, 7) * 30;
+              // 35ms stagger for cards (max 8)
+              const staggerDelay = Math.min(idx, 7) * 35;
 
               return (
                 <div
                   key={finding.id}
                   style={{ animationDelay: `${staggerDelay}ms` }}
-                  className={`animate-card-in w-full rounded-md border p-4 text-left transition-colors ${getFindingCardBorderAccent(
+                  className={`animate-card-in w-full rounded-md border p-4 text-left transition-colors duration-200 ease-out ${getFindingCardBorderAccent(
                     finding.severity,
                   )} ${
                     isSelected
@@ -797,14 +781,15 @@ export function FindingsPane({
                     <div className="mt-2.5">
                       <button
                         type="button"
+                        aria-expanded={isLawyerExpanded}
                         onClick={() => toggleLawyer(finding.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[13px] font-semibold text-amber-900 hover:bg-amber-100 transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border-warning/60 bg-surface-warning px-2.5 py-1 text-[13px] font-semibold text-text-warning hover:bg-surface-warning-hover transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
                       >
                         <svg
                           aria-hidden="true"
                           viewBox="0 0 16 16"
                           fill="currentColor"
-                          className="h-3.5 w-3.5 shrink-0 text-amber-700"
+                          className="h-3.5 w-3.5 shrink-0 text-text-warning"
                         >
                           <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
                           <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z" />
@@ -813,21 +798,29 @@ export function FindingsPane({
                         <ChevronIcon isExpanded={isLawyerExpanded} />
                       </button>
 
-                      {isLawyerExpanded && findingObj.lawyer_review_reasons.length > 0 ? (
-                        <div className="mt-2 rounded-md border border-amber-200 bg-amber-50/60 p-2.5 text-[13px] text-amber-900">
-                          <ul className="list-disc pl-4 space-y-1 text-[13px] leading-[1.6]">
-                            {findingObj.lawyer_review_reasons
-                              .map(
-                                (r) =>
-                                  messages.lawyerReviewReasons[
-                                    r as keyof typeof messages.lawyerReviewReasons
-                                  ],
-                              )
-                              .filter(Boolean)
-                              .map((reasonText, rIdx) => (
-                                <li key={rIdx}>{reasonText}</li>
-                              ))}
-                          </ul>
+                      {findingObj.lawyer_review_reasons.length > 0 ? (
+                        <div
+                          className="collapsible-grid"
+                          data-open={isLawyerExpanded}
+                          aria-hidden={!isLawyerExpanded}
+                        >
+                          <div className="collapsible-inner">
+                            <div className="mt-2 rounded-md border border-border-warning/50 bg-surface-warning p-2.5 text-[13px] text-text-warning">
+                              <ul className="list-disc pl-4 space-y-1 text-[13px] leading-[1.6]">
+                                {findingObj.lawyer_review_reasons
+                                  .map(
+                                    (r) =>
+                                      messages.lawyerReviewReasons[
+                                        r as keyof typeof messages.lawyerReviewReasons
+                                      ],
+                                  )
+                                  .filter(Boolean)
+                                  .map((reasonText, rIdx) => (
+                                    <li key={rIdx}>{reasonText}</li>
+                                  ))}
+                              </ul>
+                            </div>
+                          </div>
                         </div>
                       ) : null}
                     </div>
@@ -839,77 +832,98 @@ export function FindingsPane({
                     <div>
                       <button
                         type="button"
+                        aria-expanded={isWhyExpanded}
                         onClick={() => toggleWhy(finding.id)}
-                        className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-primary hover:text-accent-primary focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
+                        className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-primary hover:text-accent-primary transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
                       >
                         <span>{messages.whyThisMatters}</span>
                         <ChevronIcon isExpanded={isWhyExpanded} />
                       </button>
-                      {isWhyExpanded ? (
-                        <div className="mt-1.5 text-[15px] leading-[1.6] text-text-secondary">
-                          <p>{text.reason}</p>
-                          {text.uncertainty ? (
-                            <p className="mt-1 text-text-warning">{text.uncertainty}</p>
-                          ) : null}
+                      <div
+                        className="collapsible-grid"
+                        data-open={isWhyExpanded}
+                        aria-hidden={!isWhyExpanded}
+                      >
+                        <div className="collapsible-inner">
+                          <div className="pt-1.5 text-[15px] leading-[1.6] text-text-secondary">
+                            <p>{text.reason}</p>
+                            {text.uncertainty ? (
+                              <p className="mt-1 text-text-warning">{text.uncertainty}</p>
+                            ) : null}
+                          </div>
                         </div>
-                      ) : null}
+                      </div>
                     </div>
 
                     {/* 2. What to ask for */}
                     <div>
                       <button
                         type="button"
+                        aria-expanded={isAskExpanded}
                         onClick={() => toggleAsk(finding.id)}
-                        className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-primary hover:text-accent-primary focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
+                        className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-primary hover:text-accent-primary transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
                       >
                         <span>{messages.whatToAskFor}</span>
                         <ChevronIcon isExpanded={isAskExpanded} />
                       </button>
-                      {isAskExpanded ? (
-                        <div className="mt-1.5 space-y-2">
-                          <p className="text-[15px] leading-[1.6] text-text-secondary">
-                            {text.recommendation}
-                          </p>
+                      <div
+                        className="collapsible-grid"
+                        data-open={isAskExpanded}
+                        aria-hidden={!isAskExpanded}
+                      >
+                        <div className="collapsible-inner">
+                          <div className="pt-1.5 space-y-2">
+                            <p className="text-[15px] leading-[1.6] text-text-secondary">
+                              {text.recommendation}
+                            </p>
+                          </div>
                         </div>
-                      ) : null}
+                      </div>
                     </div>
 
                     {/* 3. Suggested wording */}
                     <div>
                       <button
                         type="button"
+                        aria-expanded={isSuggestedExpanded}
                         onClick={() => toggleSuggested(finding.id)}
-                        className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-primary hover:text-accent-primary focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
+                        className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-primary hover:text-accent-primary transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
                       >
                         <span>{messages.suggestedWordingTitle}</span>
                         <ChevronIcon isExpanded={isSuggestedExpanded} />
                       </button>
-                      {isSuggestedExpanded ? (
-                        <div className="mt-1.5 rounded-md border border-border-default bg-surface-subtle p-3 space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[15px] font-semibold text-text-primary">
-                              {messages.suggestedWordingTitle}
-                            </span>
-                            <CopyButton
-                              textToCopy={getSuggestedWording(findingObj, playbook)}
-                              label={messages.copyButton}
-                              copiedLabel={messages.copiedButton}
-                            />
-                          </div>
-                          {getSuggestedWordingNote(findingObj, playbook) ? (
+                      <div
+                        className="collapsible-grid"
+                        data-open={isSuggestedExpanded}
+                        aria-hidden={!isSuggestedExpanded}
+                      >
+                        <div className="collapsible-inner">
+                          <div className="mt-1.5 rounded-md border border-border-default bg-surface-subtle p-3 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[15px] font-semibold text-text-primary">
+                                {messages.suggestedWordingTitle}
+                              </span>
+                              <CopyButton
+                                textToCopy={getSuggestedWording(findingObj, playbook)}
+                                label={messages.copyButton}
+                                copiedLabel={messages.copiedButton}
+                              />
+                            </div>
+                            {getSuggestedWordingNote(findingObj, playbook) ? (
+                              <p className="text-[13px] leading-[1.6] text-text-muted">
+                                {getSuggestedWordingNote(findingObj, playbook)}
+                              </p>
+                            ) : null}
+                            <div className="font-serif-contract text-[15px] text-text-primary bg-surface-canvas p-3 rounded border border-border-subtle whitespace-pre-wrap select-all leading-[1.6]">
+                              {getSuggestedWording(findingObj, playbook)}
+                            </div>
                             <p className="text-[13px] leading-[1.6] text-text-muted">
-                              {getSuggestedWordingNote(findingObj, playbook)}
+                              {messages.starterDraftDisclaimer}
+                              {finding.lawyer_review ? ` ${messages.lawyerReviewNote}` : ""}
                             </p>
-                          ) : null}
-                          <div className="font-serif-contract text-[15px] text-text-primary bg-surface-canvas p-3 rounded border border-border-subtle whitespace-pre-wrap select-all leading-[1.6]">
-                            {getSuggestedWording(findingObj, playbook)}
                           </div>
-                          <p className="text-[13px] leading-[1.6] text-text-muted">
-                            {messages.starterDraftDisclaimer}
-                            {finding.lawyer_review ? ` ${messages.lawyerReviewNote}` : ""}
-                          </p>
                         </div>
-                      ) : null}
+                      </div>
                     </div>
 
                     {/* 4. Evidence */}
@@ -917,43 +931,50 @@ export function FindingsPane({
                       <div>
                         <button
                           type="button"
+                          aria-expanded={isEvidenceExpanded}
                           onClick={() => toggleEvidence(finding.id)}
-                          className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-secondary hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
+                          className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-secondary hover:text-text-primary transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
                         >
                           <span>{messages.evidenceTitle}</span>
                           <ChevronIcon isExpanded={isEvidenceExpanded} />
                         </button>
-                        {isEvidenceExpanded ? (
-                          <div className="mt-2 space-y-2">
-                            {evidenceList.map((ev, evIdx) => (
-                              <blockquote
-                                key={evIdx}
-                                onClick={() => {
-                                  onSelectFinding(finding);
-                                  onSelectEvidence?.(finding, ev);
-                                }}
-                                tabIndex={0}
-                                role="button"
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter" || e.key === " ") {
+                        <div
+                          className="collapsible-grid"
+                          data-open={isEvidenceExpanded}
+                          aria-hidden={!isEvidenceExpanded}
+                        >
+                          <div className="collapsible-inner">
+                            <div className="pt-2 space-y-2">
+                              {evidenceList.map((ev, evIdx) => (
+                                <blockquote
+                                  key={evIdx}
+                                  onClick={() => {
                                     onSelectFinding(finding);
                                     onSelectEvidence?.(finding, ev);
-                                  }
-                                }}
-                                className="cursor-pointer border-l-2 border-accent-primary bg-surface-panel hover:bg-accent-soft/60 rounded-r-md p-2.5 transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
-                              >
-                                <div className="mb-1.5 flex items-center justify-between">
-                                  <span className="inline-flex items-center rounded-sm border border-border-default bg-surface-subtle px-1.5 py-0.5 text-[13px] font-semibold text-text-secondary">
-                                    {messages.pageLabel} {ev.page_number}
-                                  </span>
-                                </div>
-                                <p className="font-serif-contract text-[15px] text-text-primary italic leading-[1.6]">
-                                  &ldquo;{ev.quote}&rdquo;
-                                </p>
-                              </blockquote>
-                            ))}
+                                  }}
+                                  tabIndex={0}
+                                  role="button"
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      onSelectFinding(finding);
+                                      onSelectEvidence?.(finding, ev);
+                                    }
+                                  }}
+                                  className="cursor-pointer border-l-2 border-accent-primary bg-surface-panel hover:bg-accent-soft/60 rounded-r-md p-2.5 transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
+                                >
+                                  <div className="mb-1.5 flex items-center justify-between">
+                                    <span className="inline-flex items-center rounded-sm border border-border-default bg-surface-subtle px-1.5 py-0.5 text-[13px] font-semibold text-text-secondary">
+                                      {messages.pageLabel} {ev.page_number}
+                                    </span>
+                                  </div>
+                                  <p className="font-serif-contract text-[15px] text-text-primary italic leading-[1.6]">
+                                    &ldquo;{ev.quote}&rdquo;
+                                  </p>
+                                </blockquote>
+                              ))}
+                            </div>
                           </div>
-                        ) : null}
+                        </div>
                       </div>
                     ) : null}
 
@@ -962,22 +983,29 @@ export function FindingsPane({
                       <div>
                         <button
                           type="button"
+                          aria-expanded={isDetailsExpanded}
                           onClick={() => toggleDetails(finding.id)}
-                          className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-muted hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
+                          className="flex w-full items-center justify-between text-left text-[15px] font-semibold text-text-muted hover:text-text-primary transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
                         >
                           <span>{messages.detailsUsed}</span>
                           <ChevronIcon isExpanded={isDetailsExpanded} />
                         </button>
-                        {isDetailsExpanded ? (
-                          <div className="mt-1.5 space-y-1 rounded border border-border-subtle bg-surface-subtle p-2.5 font-mono text-[13px] text-text-secondary">
-                            {factsUsed.map(({ key, label, displayValue }) => (
-                              <div key={key} className="flex justify-between gap-2">
-                                <span className="font-medium text-text-muted">{label}:</span>
-                                <span className="text-right text-text-primary">{displayValue}</span>
-                              </div>
-                            ))}
+                        <div
+                          className="collapsible-grid"
+                          data-open={isDetailsExpanded}
+                          aria-hidden={!isDetailsExpanded}
+                        >
+                          <div className="collapsible-inner">
+                            <div className="mt-1.5 space-y-1 rounded border border-border-subtle bg-surface-subtle p-2.5 font-mono text-[13px] text-text-secondary">
+                              {factsUsed.map(({ key, label, displayValue }) => (
+                                <div key={key} className="flex justify-between gap-2">
+                                  <span className="font-medium text-text-muted">{label}:</span>
+                                  <span className="text-right text-text-primary">{displayValue}</span>
+                                </div>
+                              ))}
+                            </div>
                           </div>
-                        ) : null}
+                        </div>
                       </div>
                     ) : null}
                   </div>
@@ -990,35 +1018,42 @@ export function FindingsPane({
           <div className="rounded-md border border-border-default bg-surface-canvas">
             <button
               type="button"
+              aria-expanded={isClientMessageExpanded}
               onClick={() => setIsClientMessageExpanded(!isClientMessageExpanded)}
-              className="flex w-full items-center justify-between p-3.5 text-left text-[15px] font-semibold text-text-primary hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
+              className="flex w-full items-center justify-between p-3.5 text-left text-[15px] font-semibold text-text-primary hover:bg-surface-subtle transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
             >
               <span>{messages.draftMessageTitle}</span>
               <ChevronIcon isExpanded={isClientMessageExpanded} />
             </button>
-            {isClientMessageExpanded ? (
-              <div className="border-t border-border-subtle p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[13px] leading-[1.6] text-text-secondary">
-                    {messages.draftMessageDescription}
-                  </p>
-                  <CopyButton
-                    textToCopy={buildClientDraftMessage(domainFindings, playbook)}
-                    label={messages.copyButton}
-                    copiedLabel={messages.copiedButton}
+            <div
+              className="collapsible-grid"
+              data-open={isClientMessageExpanded}
+              aria-hidden={!isClientMessageExpanded}
+            >
+              <div className="collapsible-inner">
+                <div className="border-t border-border-subtle p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[13px] leading-[1.6] text-text-secondary">
+                      {messages.draftMessageDescription}
+                    </p>
+                    <CopyButton
+                      textToCopy={buildClientDraftMessage(domainFindings, playbook)}
+                      label={messages.copyButton}
+                      copiedLabel={messages.copiedButton}
+                    />
+                  </div>
+                  <textarea
+                    readOnly
+                    rows={12}
+                    value={buildClientDraftMessage(domainFindings, playbook)}
+                    className="w-full rounded border border-border-default bg-surface-subtle p-2.5 font-mono text-[13px] leading-[1.6] text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-primary resize-y"
                   />
+                  <p className="text-[13px] leading-[1.6] text-text-muted">
+                    {messages.draftMessageDisclaimer}
+                  </p>
                 </div>
-                <textarea
-                  readOnly
-                  rows={12}
-                  value={buildClientDraftMessage(domainFindings, playbook)}
-                  className="w-full rounded border border-border-default bg-surface-subtle p-2.5 font-mono text-[13px] leading-[1.6] text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-primary resize-y"
-                />
-                <p className="text-[13px] leading-[1.6] text-text-muted">
-                  {messages.draftMessageDisclaimer}
-                </p>
               </div>
-            ) : null}
+            </div>
           </div>
         </div>
       ) : null}

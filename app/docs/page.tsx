@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import en from "@/lib/i18n/en.json";
 
 export const metadata: Metadata = {
   title: "Documentation & Architecture — Chukti AI",
@@ -39,24 +41,30 @@ export default function DocsPage() {
               docs
             </span>
           </div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 transition-colors"
-          >
-            <span>Live App</span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className="h-4 w-4"
+          <div className="flex items-center gap-2">
+            <ThemeToggle
+              toDarkLabel={en.header.themeToggleToDark}
+              toLightLabel={en.header.themeToggleToLight}
+            />
+            <Link
+              href="/"
+              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg bg-accent-primary px-3.5 text-xs sm:text-sm font-semibold text-text-inverse shadow-sm hover:bg-accent-primary-hover tab-transition"
             >
-              <path
-                fillRule="evenodd"
-                d="M5 10a.75.75 0 01.75-.75h6.638L9.23 6.09a.75.75 0 011.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.04-1.08l3.158-3.16H5.75A.75.75 0 015 10z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </Link>
+              <span>Live App</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                className="h-4 w-4"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M5 10a.75.75 0 01.75-.75h6.638L9.23 6.09a.75.75 0 011.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.04-1.08l3.158-3.16H5.75A.75.75 0 015 10z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -64,7 +72,7 @@ export default function DocsPage() {
         {/* ========================================================================= */}
         {/* 1. HERO SECTION                                                          */}
         {/* ========================================================================= */}
-        <section className="space-y-6 pt-2">
+        <section className="animate-section-in space-y-6 pt-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50/80 px-3 py-1 text-xs font-medium text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
             <span className="h-1.5 w-1.5 rounded-full bg-teal-600 dark:bg-teal-400"></span>
             Technical Whitepaper & System Architecture
@@ -81,7 +89,7 @@ export default function DocsPage() {
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <Link
               href="/"
-              className="inline-flex items-center justify-center rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 transition-colors"
+              className="inline-flex items-center justify-center rounded-lg bg-accent-primary px-5 py-2.5 text-sm font-semibold text-text-inverse shadow-sm hover:bg-accent-primary-hover tab-transition"
             >
               Open Live App
             </Link>
@@ -111,7 +119,7 @@ export default function DocsPage() {
         {/* ========================================================================= */}
         {/* 2. PROBLEM STATEMENT                                                     */}
         {/* ========================================================================= */}
-        <section className="space-y-6">
+        <section className="animate-section-in space-y-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               Context & Need
@@ -171,7 +179,7 @@ export default function DocsPage() {
         {/* ========================================================================= */}
         {/* 3. CORE PRINCIPLE                                                        */}
         {/* ========================================================================= */}
-        <section className="space-y-6">
+        <section className="animate-section-in space-y-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               Foundational Architecture
@@ -241,7 +249,7 @@ export default function DocsPage() {
         {/* ========================================================================= */}
         {/* 4. PIPELINE DIAGRAM                                                      */}
         {/* ========================================================================= */}
-        <section className="space-y-6">
+        <section className="animate-section-in space-y-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               System Execution
@@ -361,7 +369,7 @@ export default function DocsPage() {
         {/* ========================================================================= */}
         {/* 5. RISK RULES TABLE (v5)                                                 */}
         {/* ========================================================================= */}
-        <section id="rules" className="space-y-6">
+        <section id="rules" className="animate-section-in space-y-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               Deterministic Logic
@@ -589,7 +597,7 @@ export default function DocsPage() {
         {/* ========================================================================= */}
         {/* 6. TECH STACK GROUPED                                                    */}
         {/* ========================================================================= */}
-        <section className="space-y-6">
+        <section className="animate-section-in space-y-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               Implementation Details
@@ -670,7 +678,7 @@ export default function DocsPage() {
         {/* ========================================================================= */}
         {/* 7. EVALUATION                                                            */}
         {/* ========================================================================= */}
-        <section className="space-y-6">
+        <section className="animate-section-in space-y-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               Benchmark Metrics
@@ -693,7 +701,7 @@ export default function DocsPage() {
         {/* ========================================================================= */}
         {/* 8. DESIGN DECISIONS                                                      */}
         {/* ========================================================================= */}
-        <section className="space-y-6">
+        <section className="animate-section-in space-y-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               Engineering Tradeoffs
@@ -736,7 +744,7 @@ export default function DocsPage() {
         {/* ========================================================================= */}
         {/* 9. PRIVACY & ROADMAP                                                     */}
         {/* ========================================================================= */}
-        <section className="space-y-6">
+        <section className="animate-section-in space-y-6">
           <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               Security & Future Plans
