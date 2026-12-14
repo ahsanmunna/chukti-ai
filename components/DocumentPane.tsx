@@ -49,6 +49,7 @@ interface DocumentPaneProps {
   onReset: () => void;
   isLoadExistingError?: boolean;
   onRetryLoadExisting?: () => void;
+  variant?: "default" | "landing";
 }
 
 export function DocumentPane({
@@ -66,6 +67,7 @@ export function DocumentPane({
   onReset,
   isLoadExistingError = false,
   onRetryLoadExisting,
+  variant = "default",
 }: DocumentPaneProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -314,14 +316,22 @@ export function DocumentPane({
     );
   }
 
+  const isLanding = variant === "landing";
+
   return (
     <section
       aria-label={messages.title}
-      className="flex flex-col h-full rounded-lg border border-border-default bg-surface-panel p-5 sm:p-6"
+      className={
+        isLanding
+          ? "flex flex-col rounded-[22px] border border-border-default bg-surface-panel p-4 sm:p-7 landing-card"
+          : "flex flex-col h-full rounded-lg border border-border-default bg-surface-panel p-5 sm:p-6"
+      }
     >
-      <div className="mb-4">
-        <h2 className="text-base font-semibold text-text-primary">{messages.title}</h2>
-      </div>
+      {!isLanding ? (
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-text-primary">{messages.title}</h2>
+        </div>
+      ) : null}
 
       {status === "loading_existing" ? (
         <div
@@ -464,20 +474,32 @@ export function DocumentPane({
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
-          className={`flex flex-1 flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 sm:p-12 text-center transition-colors duration-200 ease-out ${
+          className={`flex flex-1 flex-col items-center justify-center border-2 border-dashed text-center transition-[background-color,border-color,box-shadow] duration-200 ease-out ${
+            isLanding
+              ? "rounded-[18px] px-5 py-9 sm:px-10 sm:py-12"
+              : "rounded-lg p-8 sm:p-12"
+          } ${
             isDragging
-              ? "border-accent-primary bg-accent-soft"
-              : "border-border-strong bg-surface-subtle/70 hover:bg-surface-subtle"
+              ? isLanding
+                ? "border-accent-primary bg-accent-soft ring-4 ring-accent-primary/15"
+                : "border-accent-primary bg-accent-soft"
+              : isLanding
+                ? "border-border-strong/55 bg-surface-canvas/75 hover:border-accent-primary/60 hover:bg-surface-subtle/75"
+                : "border-border-strong bg-surface-subtle/70 hover:bg-surface-subtle"
           }`}
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-panel shadow-xs mb-3 text-accent-primary">
+          <div
+            className={`flex h-14 w-14 items-center justify-center bg-surface-panel shadow-xs mb-4 text-accent-primary ${
+              isLanding ? "rounded-2xl border border-border-subtle" : "rounded-full"
+            }`}
+          >
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth={1.75}
-              className="h-8 w-8"
+              className="h-7 w-7"
             >
               <path
                 strokeLinecap="round"
@@ -487,10 +509,20 @@ export function DocumentPane({
             </svg>
           </div>
 
-          <h3 className="text-base sm:text-lg font-semibold text-text-primary">
+          <h3
+            className={
+              isLanding
+                ? "text-lg sm:text-xl font-semibold tracking-tight text-text-primary"
+                : "text-base sm:text-lg font-semibold text-text-primary"
+            }
+          >
             {messages.emptyHeading}
           </h3>
-          <p className="mt-1.5 max-w-sm text-sm text-text-secondary leading-relaxed">
+          <p
+            className={`mt-2 max-w-md text-text-secondary leading-relaxed ${
+              isLanding ? "text-sm sm:text-[15px]" : "text-sm max-w-sm"
+            }`}
+          >
             {messages.emptyDescription}
           </p>
 
@@ -508,14 +540,28 @@ export function DocumentPane({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="mt-6 inline-flex items-center rounded-md bg-accent-primary px-5 py-2.5 text-sm font-semibold text-text-inverse hover:bg-accent-primary-hover shadow-xs focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
+            className={`mt-6 inline-flex items-center bg-accent-primary font-semibold text-text-inverse hover:bg-accent-primary-hover shadow-xs tab-transition focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none ${
+              isLanding ? "rounded-xl px-6 py-3 text-sm" : "rounded-md px-5 py-2.5 text-sm"
+            }`}
           >
             {status === "error" ? messages.tryAgain : messages.chooseFileButton}
           </button>
 
-          <div className="mt-6 max-w-sm space-y-1.5 border-t border-border-subtle pt-4 text-center">
+          <div
+            className={`mt-6 border-t border-border-subtle pt-4 text-center ${
+              isLanding ? "max-w-lg space-y-2" : "max-w-sm space-y-1.5"
+            }`}
+          >
             <p className="text-xs text-text-muted">{messages.rulesNote}</p>
-            <p className="text-xs text-text-secondary">{messages.demoNotice}</p>
+            <p
+              className={
+                isLanding
+                  ? "rounded-xl border border-border-warning/40 bg-surface-warning/80 px-3.5 py-2 text-xs leading-relaxed text-text-warning"
+                  : "text-xs text-text-secondary"
+              }
+            >
+              {messages.demoNotice}
+            </p>
           </div>
         </div>
       ) : null}
