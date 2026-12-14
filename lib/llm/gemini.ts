@@ -37,9 +37,14 @@ interface GeminiApiResponse {
   usageMetadata?: {
     promptTokenCount?: number;
     candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
     totalTokenCount?: number;
   };
   modelVersion?: string;
+}
+
+interface AttemptStats {
+  httpRequests: number;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -86,10 +91,27 @@ export class GeminiLlmClient implements LlmClient {
       throw new LlmError("llm_not_configured", "Gemini API key is not configured.", 503);
     }
 
-    const primaryStart = Date.now();
+    const callStart = Date.now();
+    const primaryStats: AttemptStats = { httpRequests: 0 };
+    const fallbackStats: AttemptStats = { httpRequests: 0 };
 
     try {
-      return await this.executeModelAttemptSet<T>(this.model, options, primaryStart);
+      const primaryResult = await this.executeModelAttemptSet<T>(
+        this.model,
+        options,
+        callStart,
+        primaryStats,
+      );
+      return {
+        ...primaryResult,
+        metrics: {
+          durationMs: Date.now() - callStart,
+          retryCount: Math.max(0, primaryStats.httpRequests - 1),
+          fallbackCount: 0,
+          fallbackUsed: false,
+          model: primaryResult.model,
+        },
+      };
     } catch (primaryErr) {
       const shouldFallback =
         Boolean(this.fallbackModel) &&
@@ -98,12 +120,53 @@ export class GeminiLlmClient implements LlmClient {
         (primaryErr.code === "llm_unavailable" || primaryErr.code === "llm_rate_limited");
 
       if (!shouldFallback) {
+        if (primaryErr instanceof LlmError) {
+          throw new LlmError(primaryErr.code, primaryErr.message, primaryErr.status, {
+            durationMs: Date.now() - callStart,
+            retryCount: Math.max(0, primaryStats.httpRequests - 1),
+            fallbackCount: 0,
+            fallbackUsed: false,
+            model: this.model,
+          });
+        }
         throw primaryErr;
       }
 
       // Separate deadline budget per model so fallback gets its own window
       const fallbackStart = Date.now();
-      return await this.executeModelAttemptSet<T>(this.fallbackModel!, options, fallbackStart);
+      try {
+        const fallbackResult = await this.executeModelAttemptSet<T>(
+          this.fallbackModel!,
+          options,
+          fallbackStart,
+          fallbackStats,
+        );
+        const primaryRetries = Math.max(0, primaryStats.httpRequests - 1);
+        const fallbackRetries = Math.max(0, fallbackStats.httpRequests - 1);
+        return {
+          ...fallbackResult,
+          metrics: {
+            durationMs: Date.now() - callStart,
+            retryCount: primaryRetries + fallbackRetries,
+            fallbackCount: 1,
+            fallbackUsed: true,
+            model: fallbackResult.model,
+          },
+        };
+      } catch (fallbackErr) {
+        if (fallbackErr instanceof LlmError) {
+          const primaryRetries = Math.max(0, primaryStats.httpRequests - 1);
+          const fallbackRetries = Math.max(0, fallbackStats.httpRequests - 1);
+          throw new LlmError(fallbackErr.code, fallbackErr.message, fallbackErr.status, {
+            durationMs: Date.now() - callStart,
+            retryCount: primaryRetries + fallbackRetries,
+            fallbackCount: 1,
+            fallbackUsed: true,
+            model: this.fallbackModel,
+          });
+        }
+        throw fallbackErr;
+      }
     }
   }
 
@@ -111,6 +174,7 @@ export class GeminiLlmClient implements LlmClient {
     targetModel: string,
     options: GenerateJsonOptions,
     overallStart: number,
+    stats: AttemptStats,
   ): Promise<GenerateJsonResult<T>> {
     let parseAttempts = 0;
     while (parseAttempts < 2) {
@@ -119,6 +183,7 @@ export class GeminiLlmClient implements LlmClient {
         targetModel,
         options,
         overallStart,
+        stats,
       );
 
       let parsed: unknown;
@@ -147,6 +212,7 @@ export class GeminiLlmClient implements LlmClient {
     targetModel: string,
     options: GenerateJsonOptions,
     overallStart: number,
+    stats: AttemptStats,
   ): Promise<{ text: string; usage: { inputTokens?: number; outputTokens?: number }; model: string }> {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       targetModel,
@@ -173,6 +239,7 @@ export class GeminiLlmClient implements LlmClient {
     let attempt = 0;
     while (attempt <= this.maxRetries) {
       attempt++;
+      stats.httpRequests++;
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
 
@@ -237,11 +304,18 @@ export class GeminiLlmClient implements LlmClient {
             throw new LlmError("llm_blocked", "LLM candidate text is empty.", 422);
           }
 
+          const candidateTokens = data.usageMetadata?.candidatesTokenCount;
+          const thoughtTokens = data.usageMetadata?.thoughtsTokenCount;
+          const outputTokens =
+            candidateTokens !== undefined || thoughtTokens !== undefined
+              ? (candidateTokens ?? 0) + (thoughtTokens ?? 0)
+              : undefined;
+
           return {
             text: rawText,
             usage: {
               inputTokens: data.usageMetadata?.promptTokenCount,
-              outputTokens: data.usageMetadata?.candidatesTokenCount,
+              outputTokens,
             },
             model: targetModel,
           };

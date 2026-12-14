@@ -4,6 +4,7 @@ import type { LlmClient } from "./types";
 
 export * from "./types";
 export * from "./gemini";
+export * from "./pricing";
 
 let injectedLlmClient: LlmClient | null = null;
 

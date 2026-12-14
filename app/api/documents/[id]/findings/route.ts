@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isValidUuid, jsonError } from "@/lib/api/responses";
+import { buildAnalysisMetrics, type RunMeasurementSlice } from "@/lib/measurements";
 import { REGISTERED_RULE_IDS, type RuleId } from "@/lib/risk";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import type { FindingRow } from "@/lib/supabase/types";
@@ -62,7 +63,7 @@ export async function GET(
   // Compute facts summary from canonical clause facts status if available
   const { data: latestExtractionRun } = await supabase
     .from("extraction_runs")
-    .select("id")
+    .select("id, latency_ms, input_tokens, output_tokens, cached_from_run_id")
     .eq("document_id", id)
     .eq("status", "succeeded")
     .order("started_at", { ascending: false })
@@ -97,33 +98,40 @@ export async function GET(
     }
   }
 
-  // Fallback to latest succeeded facts run if clauses do not have facts_status populated
-  if (!factsSummary) {
-    const { data: latestFactsRun } = await supabase
-      .from("facts_runs")
-      .select("clause_count, verified_count, no_facts_count, failed_count")
-      .eq("document_id", id)
-      .eq("status", "succeeded")
-      .order("started_at", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+  // Fetch latest succeeded facts run for timing/token metrics (and factsSummary fallback)
+  const { data: latestFactsRun } = await supabase
+    .from("facts_runs")
+    .select(
+      "clause_count, verified_count, no_facts_count, failed_count, latency_ms, total_duration_ms, input_tokens, output_tokens, extract_cached",
+    )
+    .eq("document_id", id)
+    .eq("status", "succeeded")
+    .order("started_at", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
-    if (latestFactsRun) {
-      factsSummary = {
-        total_clauses: latestFactsRun.clause_count,
-        verified_clauses: latestFactsRun.verified_count,
-        extracted_clauses: latestFactsRun.verified_count,
-        no_facts_clauses: latestFactsRun.no_facts_count ?? 0,
-        failed_clauses: latestFactsRun.failed_count ?? 0,
-      };
-    }
+  if (!factsSummary && latestFactsRun) {
+    factsSummary = {
+      total_clauses: latestFactsRun.clause_count,
+      verified_clauses: latestFactsRun.verified_count,
+      extracted_clauses: latestFactsRun.verified_count,
+      no_facts_clauses: latestFactsRun.no_facts_count ?? 0,
+      failed_clauses: latestFactsRun.failed_count ?? 0,
+    };
   }
+
+  const analysisMetrics = buildAnalysisMetrics(
+    latestExtractionRun as RunMeasurementSlice | null,
+    latestFactsRun as RunMeasurementSlice | null,
+    false,
+  );
 
   return NextResponse.json(
     {
       findings,
       facts_summary: factsSummary,
+      analysis_metrics: analysisMetrics,
     },
     { status: 200 },
   );

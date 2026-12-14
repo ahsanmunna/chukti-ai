@@ -36,6 +36,17 @@ export interface RejectedQuoteItem {
   quote_length: number;
 }
 
+export interface LlmCallRecord {
+  call: string;
+  model: string;
+  duration_ms: number;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  retry_count: number;
+  fallback_used: boolean;
+  ok: boolean;
+}
+
 export interface ExtractionRunRow {
   id: string;
   document_id: string;
@@ -47,8 +58,13 @@ export interface ExtractionRunRow {
   started_at: string;
   finished_at: string | null;
   latency_ms: number | null;
+  llm_duration_ms: number | null;
   input_tokens: number | null;
   output_tokens: number | null;
+  retry_count: number | null;
+  fallback_count: number | null;
+  fallback_used: boolean | null;
+  llm_calls: LlmCallRecord[] | Json | null;
   proposed_count: number;
   accepted_count: number;
   rejected: RejectedQuoteItem[] | Json;
@@ -157,8 +173,16 @@ export interface FactsRunRow {
   started_at: string;
   finished_at: string | null;
   latency_ms: number | null;
+  llm_duration_ms: number | null;
   input_tokens: number | null;
   output_tokens: number | null;
+  retry_count: number | null;
+  fallback_count: number | null;
+  fallback_used: boolean | null;
+  llm_calls: LlmCallRecord[] | Json | null;
+  findings_saved_at: string | null;
+  total_duration_ms: number | null;
+  extract_cached: boolean | null;
   clause_count: number;
   verified_count: number;
   no_facts_count: number;

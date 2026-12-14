@@ -3,6 +3,11 @@ import { NextResponse } from "next/server";
 import { isValidUuid, jsonError } from "@/lib/api/responses";
 import { ensureDocumentFacts, FactsServiceError } from "@/lib/facts";
 import { LlmError } from "@/lib/llm";
+import {
+  buildAnalysisMetrics,
+  computeTotalAnalysisDurationMs,
+  type RunMeasurementSlice,
+} from "@/lib/measurements";
 import { DEFAULT_PLAYBOOK, type PlaybookPreferences } from "@/lib/playbook/schema";
 import { evaluateRiskRules, type ClauseWithFacts } from "@/lib/risk";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -22,6 +27,7 @@ export async function POST(
   }
 
   const supabase = createSupabaseAdminClient();
+  const analyzeStartedMs = Date.now();
 
   try {
     // 1. Ensure facts (LLM only if not cached)
@@ -30,7 +36,9 @@ export async function POST(
     // 2. Fetch latest succeeded extraction run for this document to link findings
     const { data: latestExtractionRun } = await supabase
       .from("extraction_runs")
-      .select("id")
+      .select(
+        "id, started_at, finished_at, latency_ms, input_tokens, output_tokens, cached_from_run_id",
+      )
       .eq("document_id", id)
       .eq("status", "succeeded")
       .order("started_at", { ascending: false })
@@ -115,6 +123,57 @@ export async function POST(
       return jsonError(500, "database_error", "Failed to store analysis findings.");
     }
 
+    const findingsSavedMs = Date.now();
+    const extractCached = Boolean(latestExtractionRun.cached_from_run_id);
+    let factsRunSlice: RunMeasurementSlice | null = null;
+
+    if (factsResult.facts_run_id) {
+      if (!factsResult.cached) {
+        const totalDurationMs = computeTotalAnalysisDurationMs({
+          extractStartedAt: latestExtractionRun.started_at,
+          extractFinishedAt: latestExtractionRun.finished_at,
+          extractLatencyMs: latestExtractionRun.latency_ms,
+          extractCached,
+          analyzeStartedMs: factsResult.started_at_ms ?? analyzeStartedMs,
+          findingsSavedMs,
+        });
+
+        const { data: updatedFactsRun, error: updateTimingError } = await supabase
+          .from("facts_runs")
+          .update({
+            findings_saved_at: new Date(findingsSavedMs).toISOString(),
+            total_duration_ms: totalDurationMs,
+            extract_cached: extractCached,
+          })
+          .eq("id", factsResult.facts_run_id)
+          .select("latency_ms, total_duration_ms, input_tokens, output_tokens, extract_cached")
+          .single();
+
+        if (updateTimingError) {
+          console.warn(`[analyze] facts_run_timing_update_failed run_id=${factsResult.facts_run_id}`);
+          factsRunSlice = {
+            total_duration_ms: totalDurationMs,
+            extract_cached: extractCached,
+          };
+        } else {
+          factsRunSlice = updatedFactsRun as RunMeasurementSlice;
+        }
+      } else {
+        const { data: existingFactsRun } = await supabase
+          .from("facts_runs")
+          .select("latency_ms, total_duration_ms, input_tokens, output_tokens, extract_cached")
+          .eq("id", factsResult.facts_run_id)
+          .maybeSingle();
+        factsRunSlice = (existingFactsRun as RunMeasurementSlice | null) ?? null;
+      }
+    }
+
+    const analysisMetrics = buildAnalysisMetrics(
+      latestExtractionRun as RunMeasurementSlice,
+      factsRunSlice,
+      factsResult.cached,
+    );
+
     const orderedStoredFindings = ((storedFindings ?? []) as FindingRow[]).sort(
       (a, b) => b.priority - a.priority,
     );
@@ -138,6 +197,7 @@ export async function POST(
           failed_clauses: factsResult.failed_count,
           dropped_clauses: factsResult.failed_count,
         },
+        analysis_metrics: analysisMetrics,
       },
       { status: 200 },
     );

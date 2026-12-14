@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { Locale, Messages } from "@/lib/i18n";
+import {
+  type AnalysisMetricsDto,
+  formatAnalysisSummaryText,
+} from "@/lib/measurements";
 import { DEFAULT_PLAYBOOK, type PlaybookPreferences } from "@/lib/playbook/schema";
 import { buildClientDraftMessage, getSuggestedWording, getSuggestedWordingNote } from "@/lib/risk/drafts";
 import { formatFindingText } from "@/lib/risk/templates";
@@ -34,6 +38,7 @@ interface FindingsPaneProps {
   onAnalyze: () => void;
   isAnalyzing: boolean;
   factsSummary?: FactsSummary | null;
+  analysisMetrics?: AnalysisMetricsDto | null;
   initialExpandedAll?: boolean;
   playbook?: PlaybookPreferences;
   onGoToPlaybook?: () => void;
@@ -227,6 +232,7 @@ export function FindingsPane({
   onAnalyze,
   isAnalyzing,
   factsSummary,
+  analysisMetrics,
   initialExpandedAll = false,
   playbook = DEFAULT_PLAYBOOK,
   onGoToPlaybook,
@@ -325,6 +331,11 @@ export function FindingsPane({
   };
 
   const totalFindings = findings.length;
+  const analysisSummaryLine = formatAnalysisSummaryText(
+    analysisMetrics,
+    locale,
+    messages.analysisSummary,
+  );
 
   const domainFindings: Finding[] = findings.map((f) => ({
     rule_id: f.rule_id as RuleId,
@@ -501,6 +512,11 @@ export function FindingsPane({
             <p className="mt-2 text-[13px] text-text-muted">
               {messages.prioritizationNotice}
             </p>
+            {analysisSummaryLine ? (
+              <p className="mt-1.5 text-[12px] text-text-muted">
+                {analysisSummaryLine}
+              </p>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -610,6 +626,11 @@ export function FindingsPane({
             <p className="text-[13px] text-text-muted">
               {messages.prioritizationNotice}
             </p>
+            {analysisSummaryLine ? (
+              <p className="text-[12px] text-text-muted">
+                {analysisSummaryLine}
+              </p>
+            ) : null}
           </div>
 
           {/* Finding Cards */}

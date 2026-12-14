@@ -6,15 +6,30 @@ export type LlmErrorCode =
   | "llm_blocked"
   | "llm_bad_request";
 
+export interface LlmCallMetrics {
+  durationMs: number;
+  retryCount: number;
+  fallbackCount: number;
+  fallbackUsed: boolean;
+  model?: string;
+}
+
 export class LlmError extends Error {
   readonly code: LlmErrorCode;
   readonly status?: number;
+  readonly metrics?: LlmCallMetrics;
 
-  constructor(code: LlmErrorCode, message: string, status?: number) {
+  constructor(
+    code: LlmErrorCode,
+    message: string,
+    status?: number,
+    metrics?: LlmCallMetrics,
+  ) {
     super(message);
     this.name = "LlmError";
     this.code = code;
     this.status = status;
+    this.metrics = metrics;
   }
 }
 
@@ -32,6 +47,7 @@ export interface GenerateJsonResult<T = unknown> {
     outputTokens?: number;
   };
   model: string;
+  metrics?: LlmCallMetrics;
 }
 
 export interface LlmClient {

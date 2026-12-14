@@ -25,6 +25,7 @@ import {
 } from "./PlaybookPane";
 import { ClausesPane, type ExtractionStatus } from "./ClausesPane";
 import { FindingsPane, type FactsSummary, type FindingsStatus } from "./FindingsPane";
+import type { AnalysisMetricsDto } from "@/lib/measurements";
 import type { FindingEvidenceItem, FindingRow } from "@/lib/supabase/types";
 import {
   getAnalysisErrorMessage,
@@ -110,6 +111,7 @@ export function ContractWorkspace() {
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [findings, setFindings] = useState<FindingRow[]>([]);
   const [factsSummary, setFactsSummary] = useState<FactsSummary | null>(null);
+  const [analysisMetrics, setAnalysisMetrics] = useState<AnalysisMetricsDto | null>(null);
   const [playbookUsed, setPlaybookUsed] = useState<"saved" | "defaults">("defaults");
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>(null);
   const [highlightRanges, setHighlightRanges] = useState<DocumentHighlightRange[] | null>(null);
@@ -220,10 +222,12 @@ export function ContractWorkspace() {
       const data = (await response.json()) as {
         findings?: FindingRow[];
         facts_summary?: FactsSummary | null;
+        analysis_metrics?: AnalysisMetricsDto | null;
       };
       if (data.facts_summary) {
         setFactsSummary(data.facts_summary);
       }
+      setAnalysisMetrics(data.analysis_metrics ?? null);
       if (data.findings && data.findings.length > 0) {
         setFindings(data.findings);
         setFindingsStatus("succeeded");
@@ -257,6 +261,7 @@ export function ContractWorkspace() {
       const data = (await response.json()) as {
         findings?: FindingRow[];
         facts_summary?: FactsSummary | null;
+        analysis_metrics?: AnalysisMetricsDto | null;
         error?: { code?: string; message?: string };
       };
 
@@ -269,6 +274,7 @@ export function ContractWorkspace() {
       if (data.facts_summary) {
         setFactsSummary(data.facts_summary);
       }
+      setAnalysisMetrics(data.analysis_metrics ?? null);
 
       setFindings(data.findings);
       setFindingsStatus("succeeded");
@@ -333,6 +339,7 @@ export function ContractWorkspace() {
       const data = (await response.json()) as {
         findings?: FindingRow[];
         facts_summary?: FactsSummary | null;
+        analysis_metrics?: AnalysisMetricsDto | null;
         error?: { code?: string; message?: string };
       };
 
@@ -348,6 +355,7 @@ export function ContractWorkspace() {
       if (data.facts_summary) {
         setFactsSummary(data.facts_summary);
       }
+      setAnalysisMetrics(data.analysis_metrics ?? null);
 
       setFindings(data.findings);
       setFindingsStatus("succeeded");
@@ -573,6 +581,8 @@ export function ContractWorkspace() {
     setFindings([]);
     setFindingsStatus("idle");
     setFindingsError(null);
+    setFactsSummary(null);
+    setAnalysisMetrics(null);
     setAnalysisStep(null);
     setAnalysisError(null);
     setSelectedFindingId(null);
@@ -1018,6 +1028,7 @@ export function ContractWorkspace() {
                       onAnalyze={handleAnalyzeContract}
                       isAnalyzing={findingsStatus === "running" || analysisStep !== null}
                       factsSummary={factsSummary}
+                      analysisMetrics={analysisMetrics}
                       playbook={playbook}
                       onGoToPlaybook={() => setActiveRightTab("playbook")}
                     />

@@ -249,6 +249,13 @@
     "factsConfirmed": "Details confirmed for {verified} of {total} clauses.",
     "factsSummaryLine": "Details found in {extracted} clauses. {none} clauses state nothing we check.",
     "factsWarningLine": "{failed} clauses could not be confirmed in the document text.",
+    "analysisSummary": {
+      "full": "Analysed in {duration} · {tokens} tokens",
+      "durationOnly": "Analysed in {duration}",
+      "tokensOnly": "{tokens} tokens",
+      "secondsFormat": "{seconds} s",
+      "lessThanOneSecond": "< 1 s"
+    },
     "yesLabel": "Yes",
     "noLabel": "No",
     "detailsUsed": "Details used",

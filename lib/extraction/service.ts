@@ -1,5 +1,6 @@
 import { getServerEnv } from "@/lib/env";
 import { getLlmClient, LlmError } from "@/lib/llm";
+import { buildLlmCallRecord } from "@/lib/measurements";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import type { ClauseType } from "./types";
 import {
@@ -117,6 +118,11 @@ export async function extractDocumentClauses(
           started_at: new Date().toISOString(),
           finished_at: new Date().toISOString(),
           latency_ms: 0,
+          llm_duration_ms: 0,
+          retry_count: 0,
+          fallback_count: 0,
+          fallback_used: false,
+          llm_calls: [],
           proposed_count: cachedRun.proposed_count,
           accepted_count: cachedRun.accepted_count,
           rejected: cachedRun.rejected,
@@ -313,11 +319,26 @@ export async function extractDocumentClauses(
     const userPrompt = buildExtractionUserPrompt(pages);
     const llmClient = getLlmClient();
 
+    const llmCallStart = Date.now();
     const llmResult = await llmClient.generateJson({
       system: EXTRACTION_SYSTEM_INSTRUCTION,
       user: userPrompt,
       jsonSchema: EXTRACTION_GEMINI_SCHEMA,
     });
+    const llmCallElapsed = Date.now() - llmCallStart;
+
+    const llmCallRecord = buildLlmCallRecord({
+      call: "extract",
+      model: llmResult.model,
+      fallbackDefaultModel: primaryModel,
+      fallbackDurationMs: llmCallElapsed,
+      inputTokens: llmResult.usage.inputTokens,
+      outputTokens: llmResult.usage.outputTokens,
+      metrics: llmResult.metrics,
+      ok: true,
+    });
+    const llmFallbackCount =
+      llmResult.metrics?.fallbackCount ?? (llmCallRecord.fallback_used ? 1 : 0);
 
     const parsed = extractionResponseSchema.safeParse(llmResult.json);
     if (!parsed.success) {
@@ -325,6 +346,13 @@ export async function extractDocumentClauses(
         "llm_invalid_output",
         "LLM output failed schema validation.",
         502,
+        {
+          durationMs: llmCallRecord.duration_ms,
+          retryCount: llmCallRecord.retry_count,
+          fallbackCount: llmFallbackCount,
+          fallbackUsed: llmCallRecord.fallback_used,
+          model: llmResult.model,
+        },
       );
     }
 
@@ -373,8 +401,13 @@ export async function extractDocumentClauses(
         status: "succeeded",
         finished_at: new Date().toISOString(),
         latency_ms: latencyMs,
-        input_tokens: llmResult.usage.inputTokens ?? null,
-        output_tokens: llmResult.usage.outputTokens ?? null,
+        llm_duration_ms: llmCallRecord.duration_ms,
+        input_tokens: llmCallRecord.input_tokens,
+        output_tokens: llmCallRecord.output_tokens,
+        retry_count: llmCallRecord.retry_count,
+        fallback_count: llmFallbackCount,
+        fallback_used: llmCallRecord.fallback_used,
+        llm_calls: [llmCallRecord],
         proposed_count: parsed.data.clauses.length,
         accepted_count: accepted.length,
         rejected: rejected,
@@ -387,7 +420,7 @@ export async function extractDocumentClauses(
 
     runFinalized = true;
     console.log(
-      `[extract] succeeded doc=${documentId} run=${runId} model=${actualModel} proposed=${parsed.data.clauses.length} accepted=${accepted.length} rejected=${rejected.length} latency=${latencyMs}ms`,
+      `[extract] succeeded doc=${documentId} run=${runId} model=${actualModel} proposed=${parsed.data.clauses.length} accepted=${accepted.length} rejected=${rejected.length} latency=${latencyMs}ms llm=${llmCallRecord.duration_ms}ms retries=${llmCallRecord.retry_count} fallback=${llmCallRecord.fallback_used}`,
     );
 
     return {
@@ -405,6 +438,7 @@ export async function extractDocumentClauses(
   } catch (err) {
     const latencyMs = Date.now() - startTime;
     let errorCode = "internal_error";
+    const errorMetrics = err instanceof LlmError ? err.metrics : undefined;
 
     if (err instanceof LlmError) {
       errorCode = err.code;
@@ -415,10 +449,19 @@ export async function extractDocumentClauses(
     await supabase
       .from("extraction_runs")
       .update({
+        ...(errorMetrics?.model ? { model: errorMetrics.model } : {}),
         status: "failed",
         error_code: errorCode,
         finished_at: new Date().toISOString(),
         latency_ms: latencyMs,
+        ...(errorMetrics
+          ? {
+              llm_duration_ms: errorMetrics.durationMs,
+              retry_count: errorMetrics.retryCount,
+              fallback_count: errorMetrics.fallbackCount,
+              fallback_used: errorMetrics.fallbackUsed,
+            }
+          : {}),
       })
       .eq("id", runId);
 

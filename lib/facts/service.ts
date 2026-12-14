@@ -1,7 +1,8 @@
 import { getServerEnv } from "@/lib/env";
 import { type LlmClient, LlmError, getLlmClient } from "@/lib/llm";
+import { buildLlmCallRecord } from "@/lib/measurements";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import type { ClauseRow } from "@/lib/supabase/types";
+import type { ClauseRow, LlmCallRecord } from "@/lib/supabase/types";
 import {
   FACTS_GEMINI_SCHEMA,
   FACTS_PROMPT_VERSION,
@@ -41,6 +42,7 @@ export interface EnsureFactsResult {
   failed_count: number;
   dropped_count: number;
   clauses: ClauseRow[];
+  started_at_ms?: number;
 }
 
 export interface EnsureFactsOptions {
@@ -128,10 +130,22 @@ export async function ensureDocumentFacts(
     const verifiedCount = clauses.filter((c) => c.facts_status === "extracted").length;
     const noFactsCount = clauses.filter((c) => c.facts_status === "none").length;
     const failedCount = clauses.filter((c) => c.facts_status === "failed").length;
+
+    const { data: latestCachedFactsRun } = await supabase
+      .from("facts_runs")
+      .select("id, model")
+      .eq("document_id", documentId)
+      .eq("extraction_run_id", latestExtractionRun.id)
+      .eq("status", "succeeded")
+      .order("started_at", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
     return {
       cached: true,
-      facts_run_id: null,
-      model: latestExtractionRun.model,
+      facts_run_id: latestCachedFactsRun?.id ?? null,
+      model: latestCachedFactsRun?.model ?? latestExtractionRun.model,
       clause_count: clauses.length,
       verified_count: verifiedCount,
       no_facts_count: noFactsCount,
@@ -242,16 +256,45 @@ export async function ensureDocumentFacts(
 
     // 10. Call LLM
     const llmClient = options?.llmClient ?? getLlmClient();
+    const llmCalls: LlmCallRecord[] = [];
     let totalInputTokens = 0;
     let totalOutputTokens = 0;
+    let hasInputTokens = false;
+    let hasOutputTokens = false;
+    let totalRetries = 0;
+    let totalFallbacks = 0;
 
+    const call1Start = Date.now();
     const llmResult = await llmClient.generateJson<{ items?: unknown[] }>({
       system: FACTS_SYSTEM_INSTRUCTION,
       user: promptText,
       jsonSchema: FACTS_GEMINI_SCHEMA,
     });
-    totalInputTokens += llmResult.usage.inputTokens ?? 0;
-    totalOutputTokens += llmResult.usage.outputTokens ?? 0;
+    const call1Elapsed = Date.now() - call1Start;
+    const call1Record = buildLlmCallRecord({
+      call: "facts_primary",
+      model: llmResult.model,
+      fallbackDefaultModel: primaryModel,
+      fallbackDurationMs: call1Elapsed,
+      inputTokens: llmResult.usage.inputTokens,
+      outputTokens: llmResult.usage.outputTokens,
+      metrics: llmResult.metrics,
+      ok: true,
+    });
+    const call1Fallbacks =
+      llmResult.metrics?.fallbackCount ?? (call1Record.fallback_used ? 1 : 0);
+    llmCalls.push(call1Record);
+    totalRetries += call1Record.retry_count;
+    totalFallbacks += call1Fallbacks;
+
+    if (typeof llmResult.usage.inputTokens === "number") {
+      totalInputTokens += llmResult.usage.inputTokens;
+      hasInputTokens = true;
+    }
+    if (typeof llmResult.usage.outputTokens === "number") {
+      totalOutputTokens += llmResult.usage.outputTokens;
+      hasOutputTokens = true;
+    }
 
     const parsed = factsResponseSchema.safeParse(llmResult.json);
     if (!parsed.success) {
@@ -260,6 +303,13 @@ export async function ensureDocumentFacts(
         "llm_invalid_output",
         "LLM output could not be parsed according to the facts schema.",
         502,
+        {
+          durationMs: call1Record.duration_ms,
+          retryCount: call1Record.retry_count,
+          fallbackCount: call1Fallbacks,
+          fallbackUsed: call1Record.fallback_used,
+          model: llmResult.model,
+        },
       );
     }
 
@@ -286,6 +336,7 @@ export async function ensureDocumentFacts(
     // If markers are still absent after the first call, make ONE follow-up call containing only those clauses
     const absentClauses = clauses.filter((c) => !clauseItemsMap.has(c.id));
     if (absentClauses.length > 0) {
+      const call2Start = Date.now();
       try {
         const followUp = buildFactsUserPrompt(
           absentClauses.map((c) => ({
@@ -301,8 +352,31 @@ export async function ensureDocumentFacts(
           user: followUp.promptText,
           jsonSchema: FACTS_GEMINI_SCHEMA,
         });
-        totalInputTokens += followUpResult.usage.inputTokens ?? 0;
-        totalOutputTokens += followUpResult.usage.outputTokens ?? 0;
+        const call2Elapsed = Date.now() - call2Start;
+        const call2Record = buildLlmCallRecord({
+          call: "facts_followup",
+          model: followUpResult.model,
+          fallbackDefaultModel: primaryModel,
+          fallbackDurationMs: call2Elapsed,
+          inputTokens: followUpResult.usage.inputTokens,
+          outputTokens: followUpResult.usage.outputTokens,
+          metrics: followUpResult.metrics,
+          ok: true,
+        });
+        const call2Fallbacks =
+          followUpResult.metrics?.fallbackCount ?? (call2Record.fallback_used ? 1 : 0);
+        llmCalls.push(call2Record);
+        totalRetries += call2Record.retry_count;
+        totalFallbacks += call2Fallbacks;
+
+        if (typeof followUpResult.usage.inputTokens === "number") {
+          totalInputTokens += followUpResult.usage.inputTokens;
+          hasInputTokens = true;
+        }
+        if (typeof followUpResult.usage.outputTokens === "number") {
+          totalOutputTokens += followUpResult.usage.outputTokens;
+          hasOutputTokens = true;
+        }
 
         const followUpParsed = factsResponseSchema.safeParse(followUpResult.json);
         if (followUpParsed.success) {
@@ -320,6 +394,20 @@ export async function ensureDocumentFacts(
           }
         }
       } catch (followUpErr) {
+        const call2Elapsed = Date.now() - call2Start;
+        const errMetrics = followUpErr instanceof LlmError ? followUpErr.metrics : undefined;
+        const failedCall2Record = buildLlmCallRecord({
+          call: "facts_followup",
+          model: errMetrics?.model ?? primaryModel,
+          fallbackDefaultModel: primaryModel,
+          fallbackDurationMs: call2Elapsed,
+          metrics: errMetrics,
+          ok: false,
+        });
+        llmCalls.push(failedCall2Record);
+        totalRetries += failedCall2Record.retry_count;
+        totalFallbacks +=
+          errMetrics?.fallbackCount ?? (failedCall2Record.fallback_used ? 1 : 0);
         // Fix 2: If the follow-up LLM call throws, do NOT fail the whole run.
         // Keep first call's results, step 12 will mark absent clauses failed with reason 'no_item'.
         console.warn("[facts] follow-up LLM call failed, proceeding with first call results", followUpErr);
@@ -506,6 +594,8 @@ export async function ensureDocumentFacts(
     // 14. Mark facts_run succeeded
     const latencyMs = Date.now() - startTime;
     const actualModel = llmResult.model;
+    const llmDurationMs = llmCalls.reduce((sum, c) => sum + c.duration_ms, 0);
+    const anyFallbackUsed = totalFallbacks > 0 || llmCalls.some((c) => c.fallback_used);
 
     await supabase
       .from("facts_runs")
@@ -514,8 +604,13 @@ export async function ensureDocumentFacts(
         status: "succeeded",
         finished_at: new Date().toISOString(),
         latency_ms: latencyMs,
-        input_tokens: totalInputTokens || null,
-        output_tokens: totalOutputTokens || null,
+        llm_duration_ms: llmDurationMs,
+        input_tokens: hasInputTokens ? totalInputTokens : null,
+        output_tokens: hasOutputTokens ? totalOutputTokens : null,
+        retry_count: totalRetries,
+        fallback_count: totalFallbacks,
+        fallback_used: anyFallbackUsed,
+        llm_calls: llmCalls,
         verified_count: verifiedCount,
         no_facts_count: noFactsCount,
         failed_count: failedCount,
@@ -525,7 +620,7 @@ export async function ensureDocumentFacts(
 
     runFinalized = true;
     console.log(
-      `[facts] succeeded doc=${documentId} run=${factsRunId} model=${actualModel} total=${clauses.length} verified=${verifiedCount} backstops=${backstopCount} dropped=${dropped.length} latency=${latencyMs}ms`,
+      `[facts] succeeded doc=${documentId} run=${factsRunId} model=${actualModel} total=${clauses.length} verified=${verifiedCount} backstops=${backstopCount} dropped=${dropped.length} latency=${latencyMs}ms llm=${llmDurationMs}ms retries=${totalRetries} fallback=${anyFallbackUsed}`,
     );
 
     return {
@@ -538,10 +633,12 @@ export async function ensureDocumentFacts(
       failed_count: failedCount,
       dropped_count: failedCount,
       clauses: updatedClauses,
+      started_at_ms: startTime,
     };
   } catch (err) {
     const latencyMs = Date.now() - startTime;
     let errorCode = "internal_error";
+    const errorMetrics = err instanceof LlmError ? err.metrics : undefined;
     if (err instanceof LlmError) {
       errorCode = err.code;
     } else if (err instanceof FactsServiceError) {
@@ -551,10 +648,19 @@ export async function ensureDocumentFacts(
     await supabase
       .from("facts_runs")
       .update({
+        ...(errorMetrics?.model ? { model: errorMetrics.model } : {}),
         status: "failed",
         error_code: errorCode,
         finished_at: new Date().toISOString(),
         latency_ms: latencyMs,
+        ...(errorMetrics
+          ? {
+              llm_duration_ms: errorMetrics.durationMs,
+              retry_count: errorMetrics.retryCount,
+              fallback_count: errorMetrics.fallbackCount,
+              fallback_used: errorMetrics.fallbackUsed,
+            }
+          : {}),
       })
       .eq("id", factsRunId);
 

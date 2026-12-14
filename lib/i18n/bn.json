@@ -249,6 +249,13 @@
     "factsConfirmed": "{total} টি শর্তের মধ্যে {verified} টির বিবরণ নিশ্চিত করা হয়েছে।",
     "factsSummaryLine": "{extracted} টি শর্তে বিবরণ পাওয়া গেছে। {none} টি শর্তে আমাদের যাচাইযোগ্য কিছু উল্লেখ নেই।",
     "factsWarningLine": "{failed} টি শর্ত ডকুমেন্টের মূল লেখায় নিশ্চিত করা যায়নি।",
+    "analysisSummary": {
+      "full": "বিশ্লেষণ সম্পন্ন: {duration} · {tokens} টোকেন",
+      "durationOnly": "বিশ্লেষণ সম্পন্ন: {duration}",
+      "tokensOnly": "{tokens} টোকেন",
+      "secondsFormat": "{seconds} সেকেন্ড",
+      "lessThanOneSecond": "১ সেকেন্ডের কম"
+    },
     "yesLabel": "হ্যাঁ",
     "noLabel": "না",
     "detailsUsed": "ব্যবহৃত তথ্য",

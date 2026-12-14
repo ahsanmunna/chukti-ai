@@ -515,12 +515,17 @@ describe("Phase 3 API Integration (Facts Extraction + Rule Engine + Findings + R
       { params: Promise.resolve({ id: docId }) },
     );
 
-    const [firstRes, secondRes] = await Promise.all([firstPromise, secondPromise]);
+    const responses = await Promise.all([firstPromise, secondPromise]);
+    const statuses = responses.map((res) => res.status).sort((a, b) => a - b);
 
-    expect(firstRes.status).toBe(200);
-    expect(secondRes.status).toBe(409);
-    const secondJson = await secondRes.json();
-    expect(secondJson.error?.code).toBe("analysis_in_progress");
+    expect(statuses).toEqual([200, 409]);
+
+    const conflictRes = responses.find((res) => res.status === 409);
+    if (!conflictRes) {
+      throw new Error("Expected a 409 response");
+    }
+    const conflictJson = await conflictRes.json();
+    expect(conflictJson.error?.code).toBe("analysis_in_progress");
   });
 
   it("marks facts_runs as failed with error code when LLM fails", async () => {

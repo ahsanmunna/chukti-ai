@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "llm:models": "node --env-file=.env.local scripts/list-llm-models.ts",
-    "llm:check": "node --env-file=.env.local scripts/llm-check.ts"
+    "llm:check": "node --env-file=.env.local scripts/llm-check.ts",
+    "stats": "node --env-file=.env.local scripts/run-stats.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
