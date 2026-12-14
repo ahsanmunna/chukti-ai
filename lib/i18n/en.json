@@ -8,7 +8,9 @@
     "subtitle": "Contract review for freelancers",
     "languageLabel": "Language",
     "langEn": "EN",
-    "langBn": "বাংলা"
+    "langBn": "বাংলা",
+    "themeToggleToDark": "Switch to dark mode",
+    "themeToggleToLight": "Switch to light mode"
   },
   "howItWorks": {
     "title": "How it works",

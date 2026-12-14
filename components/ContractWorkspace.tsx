@@ -25,6 +25,7 @@ import {
 } from "./PlaybookPane";
 import { ClausesPane, type ExtractionStatus } from "./ClausesPane";
 import { FindingsPane, type FactsSummary, type FindingsStatus } from "./FindingsPane";
+import { ThemeToggle } from "./ThemeToggle";
 import type { AnalysisMetricsDto } from "@/lib/measurements";
 import type { FindingEvidenceItem, FindingRow } from "@/lib/supabase/types";
 import {
@@ -659,21 +660,21 @@ export function ContractWorkspace() {
       {/* 4. Notice Banner: Slim single line, softer color, small Notice label */}
       <div
         role="banner"
-        className="shrink-0 border-b border-amber-200/50 bg-[#fffdf5] px-4 py-1.5 text-xs text-amber-950/80"
+        className="shrink-0 border-b border-border-banner bg-surface-banner px-4 py-1.5 text-xs text-text-secondary"
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-center gap-2 text-center px-4 sm:px-6">
-          <span className="inline-flex shrink-0 items-center rounded bg-amber-100/80 border border-amber-200/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-900">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-center gap-2 text-center px-2 sm:px-6">
+          <span className="inline-flex shrink-0 items-center rounded bg-surface-warning border border-border-warning/60 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-warning">
             {messages.banner.badge}
           </span>
-          <span className="text-[11px] sm:text-xs text-slate-600 font-normal truncate sm:whitespace-normal">
+          <span className="text-[11px] sm:text-xs text-text-secondary font-normal truncate sm:whitespace-normal">
             {messages.banner.text}
           </span>
         </div>
       </div>
 
-      {/* Header: Brand with SVG mark, tagline (never overlaps/clips), language switcher */}
+      {/* Header: Brand with SVG mark, tagline (never overlaps/clips), theme & language switchers */}
       <header className="shrink-0 border-b border-border-subtle bg-surface-panel">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-6 sm:px-8 py-3 sm:py-3.5">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5">
           <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-2 shrink-0">
               {/* 3. Brand: Small inline SVG logo mark (document with a check) */}
@@ -705,21 +706,26 @@ export function ContractWorkspace() {
           <div className="flex items-center gap-2">
             <Link
               href="/docs"
-              className="inline-flex shrink-0 items-center rounded-md border border-border-default bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-border-strong tab-transition"
+              className="inline-flex h-[30px] shrink-0 items-center rounded-md border border-border-default bg-surface-subtle px-2.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-border-strong tab-transition"
             >
               Docs
             </Link>
 
+            <ThemeToggle
+              toDarkLabel={messages.header.themeToggleToDark}
+              toLightLabel={messages.header.themeToggleToLight}
+            />
+
             <div
               role="group"
               aria-label={messages.header.languageLabel}
-              className="inline-flex shrink-0 items-center rounded-md border border-border-default bg-surface-subtle p-0.5"
+              className="inline-flex h-[30px] shrink-0 items-center rounded-md border border-border-default bg-surface-subtle p-0.5"
             >
             <button
               type="button"
               aria-pressed={locale === "en"}
               onClick={() => setLocale("en")}
-              className={`rounded px-2.5 py-1 text-xs font-semibold tab-transition ${
+              className={`rounded px-2.5 py-0.5 text-xs font-semibold tab-transition ${
                 locale === "en"
                   ? "bg-accent-primary text-text-inverse"
                   : "text-text-secondary hover:text-text-primary"
@@ -731,7 +737,7 @@ export function ContractWorkspace() {
               type="button"
               aria-pressed={locale === "bn"}
               onClick={() => setLocale("bn")}
-              className={`rounded px-2.5 py-1 text-xs font-semibold tab-transition ${
+              className={`rounded px-2.5 py-0.5 text-xs font-semibold tab-transition ${
                 locale === "bn"
                   ? "bg-accent-primary text-text-inverse"
                   : "text-text-secondary hover:text-text-primary"
@@ -745,7 +751,7 @@ export function ContractWorkspace() {
       </header>
 
       {/* 5. Layout: container max-width 1440px, 24-32px gutters */}
-      <main className="flex-1 lg:min-h-0 flex flex-col mx-auto w-full max-w-[1440px] px-6 sm:px-8 py-4 sm:py-6">
+      <main className="flex-1 lg:min-h-0 flex flex-col mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
 
         {!isUploaded ? (
           /* Empty state (no document): two columns.
@@ -753,7 +759,7 @@ export function ContractWorkspace() {
              Right: "How it works" with 3 steps plus the playbook. No large empty boxes. */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {/* Left: Large upload dropzone */}
-            <div className="lg:col-span-7 flex flex-col">
+            <div className="animate-section-in lg:col-span-7 flex flex-col">
               <DocumentPane
                 messages={messages.documentPane}
                 locale={locale}
@@ -775,7 +781,10 @@ export function ContractWorkspace() {
             </div>
 
             {/* Right: "How it works" with 3 steps plus the playbook */}
-            <div className="lg:col-span-5 flex flex-col space-y-5">
+            <div
+              className="animate-section-in lg:col-span-5 flex flex-col space-y-5"
+              style={{ animationDelay: "60ms" }}
+            >
               <div className="rounded-lg border border-border-default bg-surface-panel p-5 sm:p-6 space-y-3.5">
                 <h2 className="text-base font-semibold text-text-primary">
                   {messages.howItWorks.title}
@@ -849,7 +858,7 @@ export function ContractWorkspace() {
             {/* Left: PDF pane */}
             <div
               id="panel-document"
-              className="lg:col-span-7 flex flex-col h-[520px] sm:h-[600px] lg:h-full lg:min-h-0"
+              className="animate-section-in lg:col-span-7 flex flex-col h-[520px] sm:h-[600px] lg:h-full lg:min-h-0"
             >
               <DocumentPane
                 messages={messages.documentPane}
@@ -874,7 +883,8 @@ export function ContractWorkspace() {
             {/* Right: Tab bar (always visible / sticky on narrow screens) + Active Tab Panel */}
             <div
               id="panel-playbook"
-              className="lg:col-span-5 flex flex-col lg:h-full lg:min-h-0"
+              className="animate-section-in lg:col-span-5 flex flex-col lg:h-full lg:min-h-0"
+              style={{ animationDelay: "60ms" }}
             >
               {/* Tab bar: Always visible / sticky on narrow screens */}
               <div
@@ -943,10 +953,11 @@ export function ContractWorkspace() {
               <div className="flex-1 lg:min-h-0 lg:overflow-hidden">
                 {activeRightTab === "playbook" ? (
                   <div
+                    key="playbook"
                     id="panel-inner-playbook"
                     role="tabpanel"
                     aria-labelledby="tab-inner-playbook"
-                    className="h-auto lg:h-full lg:min-h-0"
+                    className="animate-tab-in h-auto lg:h-full lg:min-h-0"
                   >
                     <PlaybookPane
                       messages={messages.playbookPane}
@@ -981,10 +992,11 @@ export function ContractWorkspace() {
                   </div>
                 ) : activeRightTab === "clauses" ? (
                   <div
+                    key="clauses"
                     id="panel-inner-clauses"
                     role="tabpanel"
                     aria-labelledby="tab-inner-clauses"
-                    className="h-auto lg:h-full lg:min-h-0"
+                    className="animate-tab-in h-auto lg:h-full lg:min-h-0"
                   >
                     <ClausesPane
                       messages={messages.clausesPane}
@@ -1007,10 +1019,11 @@ export function ContractWorkspace() {
                   </div>
                 ) : (
                   <div
+                    key="findings"
                     id="panel-inner-findings"
                     role="tabpanel"
                     aria-labelledby="tab-inner-findings"
-                    className="h-auto lg:h-full lg:min-h-0"
+                    className="animate-tab-in h-auto lg:h-full lg:min-h-0"
                   >
                     <FindingsPane
                       messages={messages.findingsPane}

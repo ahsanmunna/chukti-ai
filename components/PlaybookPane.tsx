@@ -519,7 +519,7 @@ export function PlaybookPane({
         )}
 
         {/* Pinned Bottom Action Bar */}
-        <div className="sticky bottom-0 z-10 shrink-0 bg-surface-panel bg-white border-t border-border-default p-3 sm:p-4 rounded-b-lg space-y-3">
+        <div className="sticky bottom-0 z-10 shrink-0 bg-surface-panel border-t border-border-default p-3 sm:p-4 rounded-b-lg space-y-3">
           {/* Save status messages */}
           {saveStatus === "error" ? (
             <div
@@ -559,36 +559,43 @@ export function PlaybookPane({
             <div
               role="status"
               aria-live="polite"
-              className="space-y-2 rounded-md border border-border-info bg-surface-info p-3 text-center"
+              className="animate-section-in space-y-2.5 rounded-md border border-border-info bg-surface-info p-3 text-center"
             >
-              <div className="flex items-center justify-center gap-2">
-                <svg
-                  className="h-4 w-4 animate-spin text-text-info"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
+              <p className="text-[13px] font-semibold text-text-info">
+                {analysisStep === 1
+                  ? messages.stepReadingClauses
+                  : messages.stepCheckingRisks}
+              </p>
+
+              {/* Calm 2-step indicator + indeterminate progress track (no fake percentages) */}
+              <div className="mx-auto max-w-xs space-y-1.5">
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div
+                    className={`h-1 rounded-full transition-colors duration-200 ease-out ${
+                      analysisStep === 1 || analysisStep === 2
+                        ? "bg-accent-primary"
+                        : "bg-border-subtle"
+                    }`}
+                  />
+                  <div
+                    className={`h-1 rounded-full transition-colors duration-200 ease-out ${
+                      analysisStep === 2 ? "bg-accent-primary" : "bg-border-default/50"
+                    }`}
+                  />
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label={
+                    analysisStep === 1
+                      ? messages.stepReadingClauses
+                      : messages.stepCheckingRisks
+                  }
+                  className="progress-indeterminate-track"
                 >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  />
-                </svg>
-                <p className="text-[13px] font-semibold text-text-info">
-                  {analysisStep === 1
-                    ? messages.stepReadingClauses
-                    : messages.stepCheckingRisks}
-                </p>
+                  <div className="progress-indeterminate-bar" />
+                </div>
               </div>
+
               <p className="text-[13px] text-text-secondary">
                 {messages.stepTimeEstimate}
               </p>

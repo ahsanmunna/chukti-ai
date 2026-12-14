@@ -8,7 +8,9 @@
     "subtitle": "ফ্রিল্যান্সারদের জন্য চুক্তি পর্যালোচনা",
     "languageLabel": "ভাষা",
     "langEn": "EN",
-    "langBn": "বাংলা"
+    "langBn": "বাংলা",
+    "themeToggleToDark": "ডার্ক মোডে পরিবর্তন করুন",
+    "themeToggleToLight": "লাইট মোডে পরিবর্তন করুন"
   },
   "howItWorks": {
     "title": "কীভাবে কাজ করে",

@@ -97,33 +97,17 @@ export function ClausesPane({
         <div
           role="status"
           aria-live="polite"
-          className="mt-4 rounded-md border border-border-info bg-surface-info p-5 text-center"
+          className="animate-section-in mt-4 space-y-3 rounded-md border border-border-info bg-surface-info p-5 text-center"
         >
-          <div className="flex items-center justify-center gap-3">
-            <svg
-              className="h-5 w-5 animate-spin text-text-info"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              />
-            </svg>
-            <p className="text-sm font-semibold text-text-info">{messages.runningTitle}</p>
+          <p className="text-sm font-semibold text-text-info">{messages.runningTitle}</p>
+          <div
+            role="progressbar"
+            aria-label={messages.runningTitle}
+            className="progress-indeterminate-track mx-auto max-w-xs"
+          >
+            <div className="progress-indeterminate-bar" />
           </div>
-          <p className="mt-2 text-[13px] text-text-secondary">{messages.runningDescription}</p>
+          <p className="text-[13px] text-text-secondary">{messages.runningDescription}</p>
         </div>
       ) : null}
 
@@ -207,7 +191,7 @@ export function ClausesPane({
 
       {/* 4. Results State */}
       {clauses.length > 0 && status !== "running" ? (
-        <div className="flex-1 lg:overflow-y-auto mt-4 space-y-5 pr-1">
+        <div className="animate-section-in flex-1 lg:overflow-y-auto mt-4 space-y-5 pr-1">
           {/* Results Header */}
           <div className="rounded-md border border-border-default bg-surface-subtle p-3.5">
             <p className="text-[14px] font-medium text-text-primary">
@@ -264,7 +248,7 @@ export function ClausesPane({
                     return (
                       <div
                         key={clause.id}
-                        className={`w-full rounded-md border p-3.5 text-left transition-colors ${
+                        className={`w-full rounded-md border p-3.5 text-left transition-colors duration-200 ease-out ${
                           isSelected
                             ? "border-accent-primary bg-accent-soft shadow-xs"
                             : "border-border-default bg-surface-canvas hover:border-border-strong hover:bg-surface-subtle"
@@ -299,7 +283,10 @@ export function ClausesPane({
                             </div>
                           </div>
 
-                          <div className="font-serif-contract whitespace-pre-wrap break-words text-[15px] leading-[1.6] text-text-primary">
+                          <div
+                            key={isExpanded ? "full" : "short"}
+                            className="animate-tab-in font-serif-contract whitespace-pre-wrap break-words text-[15px] leading-[1.6] text-text-primary"
+                          >
                             {displayText}
                           </div>
                         </button>
@@ -308,6 +295,7 @@ export function ClausesPane({
                           <div className="mt-2 text-right">
                             <button
                               type="button"
+                              aria-expanded={isExpanded}
                               onClick={() => toggleExpand(clause.id)}
                               className="rounded text-[13px] font-semibold text-accent-primary hover:underline focus-visible:ring-2 focus-visible:ring-accent-primary focus:outline-none"
                             >
